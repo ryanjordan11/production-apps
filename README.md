@@ -52,7 +52,7 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)** · Code: [`apps/pulse-music-streaming.html`](apps/pulse-music-streaming.html)
 
-## 38 more apps
+## 39 more apps
 
 ### 000Labs.xyz
 [![000Labs.xyz — Become Your Own AI Provider](screenshots/000labs-xyz.png)](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz.html)
@@ -281,6 +281,12 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 *Operator-style chat with history log, model picker and quick actions*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/chatgpt-clone.html)** · Code: [`apps/chatgpt-clone.html`](apps/chatgpt-clone.html) · React source: [`src/chatgpt_clone.tsx`](src/chatgpt_clone.tsx)
+
+### Library Workspace
+[![Library Workspace](screenshots/library-workspace.png)](https://ryanjordan11.github.io/production-apps/apps/library-workspace.html)
+*Library view with media, projects, apps and files, plus chat, Imagine and automations sidebar*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/library-workspace.html)** · Code: [`apps/library-workspace.html`](apps/library-workspace.html)
 
 ## Live hosted apps
 
