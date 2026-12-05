@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Remix & Imprint Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: #3b82f6; cursor: pointer; margin-top: -6px; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #4b5563; border-radius: 2px; }
+        .checkerboard {
+            background-image: linear-gradient(45deg, #1f2937 25%, transparent 25%), linear-gradient(-45deg, #1f2937 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1f2937 75%), linear-gradient(-45deg, transparent 75%, #1f2937 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans selection:bg-blue-500 selection:text-white">
+
+    <div class="max-w-7xl mx-auto p-4 md:p-8">
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 mb-2">
+                Meta Masters Remixer
+            </h1>
+            <p class="text-gray-400 text-lg">Bulk upload, remix colors, and imprint your mark.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Controls Column -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- Upload Panel -->
+                <div class="bg-gray-800 rounded-xl shadow-lg border border-gray-700 p-6">
+                    <h2 class="text-xl font-bold mb-4 text-blue-400"><i class="fas fa-upload mr-2"></i>Upload</h2>
+                    <label for="fileInput" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer hover:bg-gray-700 hover:border-blue-500 transition-all group mb-4">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2 group-hover:text-blue-400 transition-colors"></i>
+                            <p class="mb-1 text-sm text-gray-400 text-center"><span class="font-semibold text-blue-400">Click to upload</span><br>or drag and drop</p>
+                        </div>
+                        <input id="fileInput" type="file" class="hidden" multiple accept="image/*" />
+                    </label>
+                    <div id="statusArea" class="hidden bg-blue-900/30 border border-blue-800 rounded-lg p-3 flex items-center gap-3 text-sm">
+                        <div class="loader w-4 h-4 border-2"></div>
+                        <span class="text-blue-200" id="statusText">Processing...</span>
+                    </div>
+                </div>
+
+                <!-- Settings Panel -->
+                <div class="bg-gray-800 rounded-xl shadow-lg border border-gray-700 p-6">
+                    <h2 class="text-xl font-bold mb-4 text-purple-400"><i class="fas fa-sliders-h mr-2"></i>Remix Settings</h2>
+                    
+                    <!-- Mode Toggle -->
+                    <div class="flex items-center justify-between mb-4 bg-gray-900 p-2 rounded-lg">
+                        <button id="modeRandom" class="flex-1 py-2 px-3 rounded-md text-sm font-medium bg-purple-600 text-white shadow-lg transition-all" onclick="setMode('random')">
+                            <i class="fas fa-dice mr-1"></i> Random
+                        </button>
+                        <button id="modeManual" class="flex-1 py-2 px-3 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-all" onclick="setMode('manual')">
+                            <i class="fas fa-edit mr-1"></i> Manual
+                        </button>
+                    </div>
+
+                    <!-- Random Controls -->
+                    <div id="randomControls" class="mb-6">
+                        <button onclick="triggerUpdate(true)" class="w-full bg-gray-700 hover:bg-gray-600 text-white py-2 px-4 rounded border border-gray-600 text-sm transition-colors">
+                            <i class="fas fa-sync-alt mr-2"></i> Re-roll Randomness
+                        </button>
+                        <p class="text-xs text-gray-500 mt-2 text-center">Applies subtle random variations to each image.</p>
+                    </div>
+
+                    <!-- Manual Sliders -->
+                    <div id="manualControls" class="space-y-4 mb-6 hidden border-t border-b border-gray-700 py-4">
+                        <div class="bg-yellow-900/20 border border-yellow-700/50 p-2 rounded text-xs text-yellow-200 mb-2 flex items-center gap-2">
+                             <i class="fas fa-info-circle"></i> Changes apply automatically
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-xs text-gray-400">Hue Rotate</label>
+                                <span id="valHue" class="text-xs text-purple-400 font-mono">0deg</span>
+                            </div>
+                            <input type="range" id="rangeHue" min="-180" max="180" value="0" class="w-full slider-input">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-xs text-gray-400">Contrast</label>
+                                <span id="valContrast" class="text-xs text-purple-400 font-mono">100%</span>
+                            </div>
+                            <input type="range" id="rangeContrast" min="0" max="200" value="100" class="w-full slider-input">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-xs text-gray-400">Saturation</label>
+                                <span id="valSaturate" class="text-xs text-purple-400 font-mono">100%</span>
+                            </div>
+                            <input type="range" id="rangeSaturate" min="0" max="200" value="100" class="w-full slider-input">
+                        </div>
+                    </div>
+
+                    <!-- Watermark -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Watermark Text</label>
+                            <input type="text" id="watermarkText" value="Meta Masters" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:outline-none focus:border-blue-500 text-sm setting-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Position</label>
+                            <select id="watermarkPos" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:outline-none focus:border-blue-500 text-sm setting-input">
+                                <option value="bottom-right">Bottom Right</option>
+                                <option value="bottom-left">Bottom Left</option>
+                                <option value="top-right">Top Right</option>
+                                <option value="top-left">Top Left</option>
+                                <option value="center">Center</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Magic Panel -->
+                <div class="bg-gray-800 rounded-xl shadow-lg border border-gray-700 p-6 border-l-4 border-l-pink-500">
+                    <h2 class="text-xl font-bold mb-4 text-pink-400"><i class="fas fa-sparkles mr-2"></i>AI Magic</h2>
+                    
+                    <div class="space-y-4">
+                        <!-- Global Text AI -->
+                        <div class="bg-gray-900 p-3 rounded-lg border border-gray-700">
+                            <label class="block text-xs font-medium text-gray-400 mb-2">Generate Global Watermark</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="aiTopicInput" placeholder="Topic (e.g. Crypto)" class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white focus:outline-none focus:border-pink-500 text-sm">
+                                <button onclick="generateGlobalWatermark(event)" class="bg-pink-600 hover:bg-pink-500 text-white px-3 py-1 rounded text-sm font-medium transition-colors whitespace-nowrap flex items-center">
+                                    <i class="fas fa-magic mr-1"></i> Idea
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Vision Auto-Caption -->
+                        <div class="bg-gray-900 p-3 rounded-lg border border-gray-700">
+                            <label class="flex items-start gap-2 cursor-pointer group">
+                                <div class="relative flex items-center pt-1">
+                                    <input type="checkbox" id="aiCaptionToggle" class="sr-only peer" onchange="toggleAICacheBtn(); debouncedUpdate()">
+                                    <div class="w-10 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-pink-500"></div>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-medium text-gray-300 group-hover:text-white transition-colors">Auto-Caption (Vision)</span>
+                                    <span class="text-xs text-gray-500 mt-1">AI reads each image to write a unique joke. Overrides standard text.</span>
+                                </div>
+                            </label>
+                            <button onclick="clearAICache()" id="btnClearAICache" class="w-full mt-3 bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-300 py-1 px-2 rounded text-xs transition-colors hidden">
+                                <i class="fas fa-sync-alt mr-1"></i> Regenerate AI Captions
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Actions -->
+                 <div class="bg-gray-800 rounded-xl shadow-lg border border-gray-700 p-6">
+                     <div class="flex flex-col gap-3">
+                        <button onclick="downloadAllZip()" id="btnZip" class="w-full bg-green-600 hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg shadow-lg flex items-center justify-center gap-2 transition-all">
+                            <i class="fas fa-file-archive"></i> Download All (ZIP)
+                        </button>
+                        <button onclick="clearGallery()" class="w-full bg-red-900/50 hover:bg-red-900 text-red-200 py-2 px-4 rounded-lg text-sm transition-all border border-red-800">
+                            Clear Gallery
+                        </button>
+                     </div>
+                 </div>
+
+            </div>
+
+            <!-- Gallery Column -->
+            <div class="lg:col-span-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-200">Output Gallery <span id="galleryCount" class="text-sm font-normal text-gray-500 ml-2">(0 items)</span></h2>
+                </div>
+
+                <div id="gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Dynamic items -->
+                </div>
+
+                <div id="emptyState" class="bg-gray-800 border-2 border-dashed border-gray-700 rounded-xl p-12 text-center text-gray-600">
+                    <i class="fas fa-images text-6xl mb-4 opacity-30"></i>
+                    <p>No processed images yet.</p>
+                    <p class="text-sm mt-2">Upload files to see results here.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Hidden Canvas -->
+    <canvas id="canvas" class="hidden"></canvas>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const gallery = document.getElementById('gallery');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const emptyState = document.getElementById('emptyState');
+        const statusArea = document.getElementById('statusArea');
+        const statusText = document.getElementById('statusText');
+        const galleryCount = document.getElementById('galleryCount');
+        const btnZip = document.getElementById('btnZip');
+        
+        // Settings
+        const watermarkPosSelect = document.getElementById('watermarkPos');
+        const watermarkTextInput = document.getElementById('watermarkText');
+        
+        // Manual Controls
+        const rangeHue = document.getElementById('rangeHue');
+        const rangeContrast = document.getElementById('rangeContrast');
+        const rangeSaturate = document.getElementById('rangeSaturate');
+        const valHue = document.getElementById('valHue');
+        const valContrast = document.getElementById('valContrast');
+        const valSaturate = document.getElementById('valSaturate');
+        
+        // Panels
+        const manualControls = document.getElementById('manualControls');
+        const randomControls = document.getElementById('randomControls');
+        const modeRandomBtn = document.getElementById('modeRandom');
+        const modeManualBtn = document.getElementById('modeManual');
+
+        // State
+        let originalImages = []; // Stores { name, img (object), aiCaption: null }
+        let processedImagesData = []; // Stores { name, blob } for zip
+        let currentMode = 'random'; 
+        let updateTimeout; // For debouncing
+        let isProcessing = false;
+        let pendingUpdate = false;
+
+        // --- Event Listeners ---
+        fileInput.addEventListener('change', handleFiles);
+        
+        // Update slider texts immediately
+        rangeHue.addEventListener('input', (e) => {
+            valHue.innerText = `${e.target.value}deg`;
+            debouncedUpdate();
+        });
+        rangeContrast.addEventListener('input', (e) => {
+            valContrast.innerText = `${e.target.value}%`;
+            debouncedUpdate();
+        });
+        rangeSaturate.addEventListener('input', (e) => {
+            valSaturate.innerText = `${e.target.value}%`;
+            debouncedUpdate();
+        });
+
+        // Other settings trigger update
+        watermarkTextInput.addEventListener('input', debouncedUpdate);
+        watermarkPosSelect.addEventListener('change', debouncedUpdate);
+
+        function toggleAICacheBtn() {
+            const toggle = document.getElementById('aiCaptionToggle');
+            document.getElementById('btnClearAICache').classList.toggle('hidden', !toggle.checked);
+        }
+
+        function clearAICache() {
+            originalImages.forEach(img => img.aiCaption = null);
+            triggerUpdate(false);
+        }
+
+        // --- Gemini API Utilities ---
+        const apiKey = ""; 
+        const textApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        
+        async function fetchWithRetry(payload, maxRetries = 3) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(textApiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        if (response.status === 429) throw new Error("Rate limited");
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (e) {
+                    if (i === maxRetries - 1) throw e;
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+        }
+
+        async function generateGlobalWatermark(event) {
+            const topic = document.getElementById('aiTopicInput').value || 'memes';
+            const btn = event.currentTarget;
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<div class="loader w-4 h-4 border-2 border-white mx-auto"></div>';
+            btn.disabled = true;
+
+            const payload = {
+                contents: [{ parts: [{ text: `Generate a short, punchy, 2-4 word watermark text for a meme about: ${topic}. Reply ONLY with the text.` }] }],
+                systemInstruction: { parts: [{ text: "You are a witty meme creator. Keep it extremely short." }] }
+            };
+
+            try {
+                const result = await fetchWithRetry(payload);
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    watermarkTextInput.value = text.replace(/^["']|["']$/g, '').trim();
+                    debouncedUpdate();
+                }
+            } catch (err) {
+                console.error("Failed to generate global watermark", err);
+                alert("Failed to generate idea. Please try again.");
+            } finally {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }
+        }
+
+        async function getAIImageCaption(base64Data) {
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: "Write a very short, funny, 2 to 5 word meme caption for this image. Reply ONLY with the caption text." },
+                        { inlineData: { mimeType: "image/jpeg", data: base64Data } }
+                    ]
+                }],
+                systemInstruction: { parts: [{ text: "You are a witty, sarcastic meme creator. Maximum 5 words. Do not use quotes." }] }
+            };
+
+            const result = await fetchWithRetry(payload);
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+            return text || "Meme Error";
+        }
+
+        function debouncedUpdate() {
+            clearTimeout(updateTimeout);
+            // Wait 300ms after last change before reprocessing
+            updateTimeout = setTimeout(() => triggerUpdate(false), 300);
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            if (mode === 'random') {
+                modeRandomBtn.className = "flex-1 py-2 px-3 rounded-md text-sm font-medium bg-purple-600 text-white shadow-lg transition-all";
+                modeManualBtn.className = "flex-1 py-2 px-3 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-all";
+                manualControls.classList.add('hidden');
+                randomControls.classList.remove('hidden');
+            } else {
+                modeManualBtn.className = "flex-1 py-2 px-3 rounded-md text-sm font-medium bg-blue-600 text-white shadow-lg transition-all";
+                modeRandomBtn.className = "flex-1 py-2 px-3 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-all";
+                manualControls.classList.remove('hidden');
+                randomControls.classList.add('hidden');
+            }
+            // Trigger update when switching modes
+            triggerUpdate(mode === 'random'); // Force re-roll if random
+        }
+
+        function handleFiles(e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            emptyState.classList.add('hidden');
+            statusArea.classList.remove('hidden');
+            
+            let loadedCount = 0;
+            const total = files.length;
+
+            // Load all files into memory first
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        originalImages.push({ name: file.name, img: img });
+                        loadedCount++;
+                        statusText.innerText = `Loading ${loadedCount}/${total}...`;
+                        
+                        if (loadedCount === total) {
+                            fileInput.value = ''; // Reset
+                            triggerUpdate(true); // Process all once loaded
+                        }
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // The Core Processing Loop
+        async function triggerUpdate(forceRandom) {
+            if (originalImages.length === 0) {
+                statusArea.classList.add('hidden');
+                return;
+            }
+
+            if (isProcessing) {
+                pendingUpdate = true;
+                return;
+            }
+
+            isProcessing = true;
+            pendingUpdate = false;
+            statusArea.classList.remove('hidden');
+            statusText.innerText = `Preparing images...`;
+            
+            // Clear current output
+            gallery.innerHTML = '';
+            processedImagesData = [];
+
+            for (let i = 0; i < originalImages.length; i++) {
+                statusText.innerText = `Processing ${i + 1}/${originalImages.length}...`;
+                await remixAndWatermark(originalImages[i].img, originalImages[i].name, forceRandom, originalImages[i]);
+            }
+            
+            statusArea.classList.add('hidden');
+            updateGalleryCount();
+            
+            isProcessing = false;
+            if (pendingUpdate) {
+                triggerUpdate(false);
+            }
+        }
+
+        async function remixAndWatermark(img, originalName, forceRandom, imageObj) {
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            // 1. Determine Filters
+            let hue, contrast, saturate;
+
+            if (currentMode === 'random') {
+                // If random, we generate new values every time function is called
+                hue = (Math.random() * 30) - 15; 
+                contrast = 95 + (Math.random() * 10);
+                saturate = 95 + (Math.random() * 15);
+            } else {
+                // Manual values
+                hue = rangeHue.value;
+                contrast = rangeContrast.value;
+                saturate = rangeSaturate.value;
+            }
+            
+            ctx.filter = `hue-rotate(${hue}deg) contrast(${contrast}%) saturate(${saturate}%)`;
+            
+            // Draw original image with filter
+            ctx.drawImage(img, 0, 0);
+
+            // Reset filter for text
+            ctx.filter = 'none';
+
+            // 2. Add Watermark / AI Caption
+            let text = watermarkTextInput.value || "Meta Masters";
+            const aiToggle = document.getElementById('aiCaptionToggle');
+            
+            if (aiToggle && aiToggle.checked) {
+                if (imageObj && imageObj.aiCaption) {
+                    text = imageObj.aiCaption; // Use cached caption
+                } else {
+                    statusText.innerText = `AI reading ${originalName}...`;
+                    const base64Data = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+                    try {
+                        const generatedText = await getAIImageCaption(base64Data);
+                        text = generatedText.replace(/^["']|["']$/g, '').trim();
+                        if (imageObj) imageObj.aiCaption = text; // Cache it
+                    } catch (e) {
+                        console.warn("AI Generation failed", e);
+                        text = "AI Error";
+                    }
+                }
+            }
+
+            const fontSize = Math.max(20, canvas.width * 0.05);
+            ctx.font = `900 ${fontSize}px sans-serif`;
+            
+            const padding = fontSize * 0.8;
+            const metrics = ctx.measureText(text);
+            const textWidth = metrics.width;
+            const textHeight = fontSize; 
+
+            let x, y;
+            const pos = watermarkPosSelect.value;
+
+            if (pos === 'bottom-right') {
+                x = canvas.width - textWidth - padding;
+                y = canvas.height - padding;
+            } else if (pos === 'bottom-left') {
+                x = padding;
+                y = canvas.height - padding;
+            } else if (pos === 'top-right') {
+                x = canvas.width - textWidth - padding;
+                y = padding + textHeight;
+            } else if (pos === 'top-left') {
+                x = padding;
+                y = padding + textHeight;
+            } else if (pos === 'center') {
+                x = (canvas.width / 2) - (textWidth / 2);
+                y = (canvas.height / 2) + (textHeight / 3);
+            }
+
+            // Text Stroke
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx.lineWidth = fontSize * 0.15;
+            ctx.strokeText(text, x, y);
+
+            // Text Fill
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.fillText(text, x, y);
+
+            // 3. Save Output
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+            
+            // Generate Blob for Zip Storage (wrapped in Promise for async await)
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+            const newName = `remixed_${originalName}`;
+            processedImagesData.push({ name: newName, blob: blob });
+            
+            createGalleryItem(dataUrl, newName);
+        }
+
+        function createGalleryItem(url, name) {
+            const div = document.createElement('div');
+            div.className = "bg-gray-800 rounded-lg overflow-hidden border border-gray-700 shadow-md flex flex-col group relative transition-transform hover:scale-[1.01]";
+            
+            const imgContainer = document.createElement('div');
+            imgContainer.className = "relative h-48 w-full bg-gray-900 checkerboard";
+            
+            const img = document.createElement('img');
+            img.src = url;
+            img.className = "w-full h-full object-contain";
+            
+            imgContainer.appendChild(img);
+
+            const overlay = document.createElement('div');
+            overlay.className = "absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100";
+            
+            const downloadBtn = document.createElement('a');
+            downloadBtn.href = url;
+            downloadBtn.download = name;
+            downloadBtn.className = "bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold py-2 px-4 rounded-full shadow-lg flex items-center gap-2 transform translate-y-2 group-hover:translate-y-0 transition-all";
+            downloadBtn.innerHTML = '<i class="fas fa-download"></i> Save';
+            
+            overlay.appendChild(downloadBtn);
+            imgContainer.appendChild(overlay);
+
+            const infoBar = document.createElement('div');
+            infoBar.className = "p-2 bg-gray-800 text-xs text-gray-400 flex justify-between items-center border-t border-gray-700";
+            infoBar.innerHTML = `<span class="truncate max-w-[150px]">${name}</span> <i class="fas fa-check-circle text-green-500"></i>`;
+
+            div.appendChild(imgContainer);
+            div.appendChild(infoBar);
+            
+            gallery.appendChild(div); // Append instead of prepend to keep order stable during re-renders
+        }
+
+        function updateGalleryCount() {
+            galleryCount.innerText = `(${originalImages.length} items)`;
+            if (originalImages.length > 0) {
+                btnZip.disabled = false;
+                btnZip.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                btnZip.disabled = true;
+                btnZip.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function clearGallery() {
+            if(confirm("Are you sure you want to clear all images?")) {
+                gallery.innerHTML = '';
+                processedImagesData = [];
+                originalImages = [];
+                emptyState.classList.remove('hidden');
+                updateGalleryCount();
+                fileInput.value = '';
+            }
+        }
+
+        async function downloadAllZip() {
+            if (processedImagesData.length === 0) return;
+
+            const zip = new JSZip();
+            const folder = zip.folder("meta_masters_remix");
+
+            const originalBtnText = btnZip.innerHTML;
+            btnZip.innerHTML = '<div class="loader w-4 h-4 border-2 border-white"></div> Zipping...';
+            btnZip.disabled = true;
+
+            processedImagesData.forEach(item => {
+                folder.file(item.name, item.blob);
+            });
+
+            try {
+                const content = await zip.generateAsync({ type: "blob" });
+                saveAs(content, "meta_masters_batch.zip");
+            } catch (err) {
+                alert("Error creating zip file: " + err);
+            } finally {
+                btnZip.innerHTML = originalBtnText;
+                btnZip.disabled = false;
+            }
+        }
+        
+        updateGalleryCount();
+    </script>
+</body>
+</html>

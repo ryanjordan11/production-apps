@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini</title>
+    
+    <!-- Google Fonts: Inter, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        gemini: {
+                            darkBg: '#131314',
+                            darkSidebar: '#1e1f20',
+                            darkSurface: '#282a2c',
+                            darkHover: '#333537',
+                            lightBg: '#ffffff',
+                            lightSidebar: '#f0f4f9',
+                            lightSurface: '#e9eef6',
+                            lightHover: '#dfe4ec',
+                            blue: '#4285f4',
+                            purple: '#9b72cb',
+                            pink: '#d96570',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Marked.js for Markdown Parsing & Highlight.js for Code Syntax Highlighting -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.5);
+        }
+
+        /* Gemini Signature Gradient Text */
+        .gemini-gradient-text {
+            background: linear-gradient(74deg, #4285f4 0%, #9b72cb 25%, #d96570 50%, #d96570 75%, #9b72cb 90%, #4285f4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradientShine 6s linear infinite;
+        }
+
+        @keyframes gradientShine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        /* Sparkle Pulse Animation */
+        .sparkle-spin {
+            animation: spinSlow 8s linear infinite;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Markdown Content Styling */
+        .markdown-body p {
+            margin-bottom: 0.85rem;
+            line-height: 1.65;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0;
+        }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            margin-top: 1.25rem;
+            margin-bottom: 0.6rem;
+        }
+        .markdown-body h1 { font-size: 1.5rem; }
+        .markdown-body h2 { font-size: 1.25rem; }
+        .markdown-body h3 { font-size: 1.1rem; }
+        .markdown-body ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 0.85rem;
+        }
+        .markdown-body ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-bottom: 0.85rem;
+        }
+        .markdown-body li {
+            margin-bottom: 0.35rem;
+            line-height: 1.6;
+        }
+        .markdown-body code:not(pre code) {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+        }
+        .dark .markdown-body code:not(pre code) {
+            background-color: #282a2c;
+            color: #e2e8f0;
+        }
+        html:not(.dark) .markdown-body code:not(pre code) {
+            background-color: #e9eef6;
+            color: #1e293b;
+        }
+        .markdown-body pre {
+            margin: 1rem 0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background-color: #1e1f20 !important;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .markdown-body pre code {
+            display: block;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .markdown-body blockquote {
+            border-left: 3px solid #4285f4;
+            padding-left: 1rem;
+            margin: 0.75rem 0;
+            opacity: 0.85;
+            font-style: italic;
+        }
+        .markdown-body a {
+            color: #60a5fa;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .markdown-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .markdown-body th, .markdown-body td {
+            border: 1px solid rgba(156, 163, 175, 0.25);
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+        }
+        .markdown-body th {
+            background-color: rgba(156, 163, 175, 0.1);
+            font-weight: 600;
+        }
+
+        /* Shimmer Loading Effect */
+        .shimmer-bar {
+            background: linear-gradient(90deg, rgba(66,133,244,0.15) 0%, rgba(155,114,203,0.4) 50%, rgba(217,101,112,0.15) 100%);
+            background-size: 200% 100%;
+            animation: shimmerAnim 1.5s infinite linear;
+        }
+        @keyframes shimmerAnim {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="bg-gemini-lightBg dark:bg-gemini-darkBg text-slate-900 dark:text-[#e3e3e3] font-sans antialiased h-screen overflow-hidden flex selection:bg-blue-500/30">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 z-30 hidden md:hidden transition-opacity"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-gemini-lightSidebar dark:bg-gemini-darkSidebar flex flex-col justify-between transition-all duration-300 ease-in-out transform -translate-x-full md:translate-x-0 border-r border-slate-200/70 dark:border-white/5">
+        
+        <!-- Top Section: Menu Toggle & New Chat -->
+        <div class="p-3">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="toggleSidebar()" title="Collapse menu" class="p-2.5 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-slate-700 dark:text-slate-300">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <span class="md:hidden font-display font-semibold text-lg tracking-tight">Gemini</span>
+                <div class="w-9 md:hidden"></div>
+            </div>
+
+            <button onclick="createNewChat()" class="flex items-center gap-3 px-4 py-3 rounded-full bg-gemini-lightSurface dark:bg-gemini-darkSurface hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-sm font-medium text-slate-700 dark:text-slate-200 transition-all shadow-sm w-fit pr-5">
+                <i data-lucide="plus" class="w-5 h-5 text-slate-500 dark:text-slate-400"></i>
+                <span class="sidebar-label whitespace-nowrap">New chat</span>
+            </button>
+
+            <!-- Gems / Modes Quick Access -->
+            <div class="mt-6 sidebar-label">
+                <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Gems & Capabilities</p>
+                <div class="space-y-1">
+                    <button onclick="selectPresetMode('coding')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-700 dark:text-slate-300 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-left">
+                        <span class="w-6 h-6 rounded-full bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="truncate">Coding Partner</span>
+                    </button>
+                    <button onclick="selectPresetMode('image')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-700 dark:text-slate-300 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-left">
+                        <span class="w-6 h-6 rounded-full bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="truncate">Imagen Studio</span>
+                    </button>
+                    <button onclick="selectPresetMode('research')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-700 dark:text-slate-300 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors text-left">
+                        <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="truncate">Deep Web Research</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Section: Recent Conversations -->
+        <div class="flex-1 overflow-y-auto px-3 py-2 sidebar-label">
+            <p class="px-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Recent</p>
+            <div id="chat-history-list" class="space-y-1">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- Bottom Section: Settings & Theme -->
+        <div class="p-3 border-t border-slate-200/70 dark:border-white/5 space-y-1">
+            <button onclick="toggleSystemPromptModal(true)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-700 dark:text-slate-300 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400"></i>
+                <span class="sidebar-label truncate">System Instructions</span>
+            </button>
+            <button onclick="toggleTheme()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-700 dark:text-slate-300 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors">
+                <i id="theme-icon" data-lucide="sun" class="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400"></i>
+                <span id="theme-label" class="sidebar-label truncate">Light theme</span>
+            </button>
+            <div class="px-3 pt-2 pb-1 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 sidebar-label">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Punta Cana, DR • Gemini 3</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-1 flex flex-col h-full relative min-w-0 bg-gemini-lightBg dark:bg-gemini-darkBg">
+        
+        <!-- Top Header Bar -->
+        <header class="h-16 px-4 md:px-6 flex items-center justify-between shrink-0 z-20">
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSidebar()" class="p-2 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover md:hidden text-slate-700 dark:text-slate-300">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                
+                <!-- Model Selector Dropdown -->
+                <div class="relative">
+                    <button id="model-dropdown-btn" onclick="toggleModelMenu()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors">
+                        <span class="font-display font-medium text-lg tracking-tight text-slate-800 dark:text-slate-100">Gemini</span>
+                        <span id="active-model-badge" class="text-xs font-medium px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-500 dark:text-blue-400">3 Flash</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="model-menu" class="hidden absolute left-0 mt-2 w-72 rounded-2xl bg-white dark:bg-[#1e1f20] shadow-xl border border-slate-200 dark:border-white/10 p-2 z-50">
+                        <div class="px-3 py-1.5 text-xs font-semibold text-slate-400">Choose your model</div>
+                        <button onclick="setModel('gemini-3-flash-preview', '3 Flash', 'Fast, grounded everyday reasoning')" class="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-gemini-darkHover transition-colors text-left">
+                            <div class="mt-0.5 text-blue-400"><i data-lucide="zap" class="w-4 h-4"></i></div>
+                            <div class="flex-1">
+                                <div class="text-sm font-medium flex items-center justify-between">
+                                    <span>Gemini 3 Flash</span>
+                                    <i id="check-flash" data-lucide="check" class="w-4 h-4 text-blue-400"></i>
+                                </div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Everyday tasks, Search grounding & code</div>
+                            </div>
+                        </button>
+                        <button onclick="setModel('gemini-3.1-flash-image', '3.1 Imagen', 'High-fidelity image generation & editing')" class="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-gemini-darkHover transition-colors text-left mt-1">
+                            <div class="mt-0.5 text-purple-400"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                            <div class="flex-1">
+                                <div class="text-sm font-medium flex items-center justify-between">
+                                    <span>Gemini 3.1 Flash Image</span>
+                                    <i id="check-image" data-lucide="check" class="w-4 h-4 text-purple-400 hidden"></i>
+                                </div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Generate artwork, diagrams & infographics</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Header Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Google Search Grounding Toggle Pill -->
+                <button id="grounding-toggle" onclick="toggleGrounding()" title="Toggle Google Search Grounding" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Search Grounding:</span>
+                    <span id="grounding-status" class="font-semibold">ON</span>
+                </button>
+
+                <!-- Gemini Advanced Badge -->
+                <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gemini-lightSurface dark:bg-gemini-darkSurface text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+                    </svg>
+                    <span>Pro Suite</span>
+                </div>
+
+                <!-- User Avatar -->
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 p-[2px] cursor-pointer" title="Workspace User">
+                    <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center text-xs font-bold text-white">
+                        G
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Scrollable Chat Stream / Welcome Hero -->
+        <div id="chat-scroll-container" class="flex-1 overflow-y-auto px-4 md:px-6 scroll-smooth">
+            <div class="max-w-3xl mx-auto h-full flex flex-col">
+                
+                <!-- Empty State / Welcome Hero -->
+                <div id="welcome-screen" class="my-auto py-8 flex flex-col justify-center">
+                    <div class="mb-8">
+                        <h1 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight mb-2">
+                            <span class="gemini-gradient-text">Hello, Creator</span>
+                        </h1>
+                        <p class="font-display text-2xl sm:text-4xl font-medium text-slate-400 dark:text-[#444746]">
+                            How can I help you today?
+                        </p>
+                    </div>
+
+                    <!-- Suggestion Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <button onclick="useSuggestion('Explain quantum computing in simple terms with a real-world analogy')" class="group p-4 rounded-2xl bg-gemini-lightSidebar dark:bg-gemini-darkSidebar hover:bg-gemini-lightSurface dark:hover:bg-gemini-darkSurface transition-all text-left flex flex-col justify-between h-40 border border-transparent hover:border-slate-300/50 dark:hover:border-white/10">
+                            <span class="text-sm text-slate-700 dark:text-slate-200 line-clamp-3">Explain quantum computing in simple terms with a real-world analogy</span>
+                            <div class="w-9 h-9 rounded-full bg-white dark:bg-gemini-darkBg flex items-center justify-center self-end text-blue-400 group-hover:scale-110 transition-transform shadow-sm">
+                                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                            </div>
+                        </button>
+
+                        <button onclick="useSuggestion('What are the latest breakthroughs in renewable energy this month?')" class="group p-4 rounded-2xl bg-gemini-lightSidebar dark:bg-gemini-darkSidebar hover:bg-gemini-lightSurface dark:hover:bg-gemini-darkSurface transition-all text-left flex flex-col justify-between h-40 border border-transparent hover:border-slate-300/50 dark:hover:border-white/10">
+                            <span class="text-sm text-slate-700 dark:text-slate-200 line-clamp-3">What are the latest breakthroughs in renewable energy this month?</span>
+                            <div class="w-9 h-9 rounded-full bg-white dark:bg-gemini-darkBg flex items-center justify-center self-end text-emerald-400 group-hover:scale-110 transition-transform shadow-sm">
+                                <i data-lucide="compass" class="w-4 h-4"></i>
+                            </div>
+                        </button>
+
+                        <button onclick="triggerImageSuggestion('A futuristic eco-friendly coastal city in the Caribbean at sunset, architectural render')" class="group p-4 rounded-2xl bg-gemini-lightSidebar dark:bg-gemini-darkSidebar hover:bg-gemini-lightSurface dark:hover:bg-gemini-darkSurface transition-all text-left flex flex-col justify-between h-40 border border-transparent hover:border-slate-300/50 dark:hover:border-white/10">
+                            <span class="text-sm text-slate-700 dark:text-slate-200 line-clamp-3">Generate an image of a futuristic eco-friendly Caribbean coastal city</span>
+                            <div class="w-9 h-9 rounded-full bg-white dark:bg-gemini-darkBg flex items-center justify-center self-end text-purple-400 group-hover:scale-110 transition-transform shadow-sm">
+                                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                            </div>
+                        </button>
+
+                        <button onclick="useSuggestion('Write a clean, well-commented Python async rate-limiter using asyncio')" class="group p-4 rounded-2xl bg-gemini-lightSidebar dark:bg-gemini-darkSidebar hover:bg-gemini-lightSurface dark:hover:bg-gemini-darkSurface transition-all text-left flex flex-col justify-between h-40 border border-transparent hover:border-slate-300/50 dark:hover:border-white/10">
+                            <span class="text-sm text-slate-700 dark:text-slate-200 line-clamp-3">Write a clean, well-commented Python async rate-limiter using asyncio</span>
+                            <div class="w-9 h-9 rounded-full bg-white dark:bg-gemini-darkBg flex items-center justify-center self-end text-pink-400 group-hover:scale-110 transition-transform shadow-sm">
+                                <i data-lucide="terminal" class="w-4 h-4"></i>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Thread Container -->
+                <div id="messages-container" class="hidden py-6 space-y-8 pb-12">
+                    <!-- Dynamic messages injected here -->
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Prompt Input Dock -->
+        <div class="px-4 md:px-6 pb-4 pt-2 shrink-0 bg-gradient-to-t from-gemini-lightBg via-gemini-lightBg to-transparent dark:from-gemini-darkBg dark:via-gemini-darkBg">
+            <div class="max-w-3xl mx-auto">
+                
+                <!-- Image Attachment Preview Pill -->
+                <div id="attachment-preview-bar" class="hidden mb-2 px-3 py-2 rounded-2xl bg-gemini-lightSidebar dark:bg-gemini-darkSidebar border border-slate-200 dark:border-white/10 flex items-center justify-between w-fit gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <img id="attachment-thumb" src="" alt="Attached preview" class="w-10 h-10 rounded-lg object-cover border border-white/10">
+                        <div class="text-xs">
+                            <p id="attachment-name" class="font-medium text-slate-700 dark:text-slate-200 max-w-[180px] truncate">image.png</p>
+                            <p class="text-slate-400">Ready for multimodal analysis</p>
+                        </div>
+                    </div>
+                    <button onclick="clearAttachment()" class="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-white/10 text-slate-400 hover:text-slate-200 transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Main Pill Input Container -->
+                <div class="relative rounded-3xl bg-gemini-lightSidebar dark:bg-gemini-darkSidebar border border-transparent focus-within:border-slate-300 dark:focus-within:border-white/15 focus-within:bg-white dark:focus-within:bg-[#232426] transition-all shadow-sm">
+                    
+                    <textarea 
+                        id="prompt-input" 
+                        rows="1" 
+                        placeholder="Ask Gemini..." 
+                        class="w-full bg-transparent px-5 pt-4 pb-2 text-base text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none resize-none max-h-48 overflow-y-auto"
+                        oninput="autoResizeTextarea(this)"
+                        onkeydown="handlePromptKeydown(event)"
+                    ></textarea>
+
+                    <!-- Input Toolbar -->
+                    <div class="flex items-center justify-between px-3 pb-2.5 pt-1">
+                        <div class="flex items-center gap-1">
+                            <!-- Hidden File Input -->
+                            <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                            
+                            <button onclick="document.getElementById('image-file-input').click()" title="Upload image" class="p-2 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-slate-600 dark:text-slate-300 transition-colors">
+                                <i data-lucide="image-plus" class="w-5 h-5"></i>
+                            </button>
+
+                            <button id="quick-imagen-btn" onclick="toggleImagenMode()" title="Create Image with Imagen 3.1" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover transition-colors">
+                                <i data-lucide="wand-2" class="w-4 h-4 text-purple-400"></i>
+                                <span>Create image</span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Voice Dictation (Web Speech API if available) -->
+                            <button id="mic-btn" onclick="toggleVoiceInput()" title="Use microphone" class="p-2 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-slate-600 dark:text-slate-300 transition-colors">
+                                <i data-lucide="mic" class="w-5 h-5"></i>
+                            </button>
+
+                            <!-- Send Button -->
+                            <button id="send-btn" onclick="handleSend()" class="p-2.5 rounded-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:hover:bg-blue-600 text-white transition-all shadow-sm">
+                                <i data-lucide="send-horizontal" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disclaimer Footer -->
+                <p class="text-center text-[11px] text-slate-500 dark:text-slate-400 mt-2.5">
+                    Gemini may display inaccurate info, including about people, so double-check its responses.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- System Instructions Modal -->
+    <div id="system-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#1e1f20] border border-slate-200 dark:border-white/10 rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-blue-500/15 text-blue-400 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="font-display font-semibold text-lg">System Instructions</h3>
+                </div>
+                <button onclick="toggleSystemPromptModal(false)" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                Customize how Gemini behaves, formats answers, or adopts a specific persona across your conversation.
+            </p>
+            <textarea id="system-instruction-input" rows="4" class="w-full rounded-2xl bg-slate-100 dark:bg-[#131314] border border-slate-200 dark:border-white/10 p-3.5 text-sm focus:outline-none focus:border-blue-500" placeholder="e.g., You are a senior staff software engineer. Be concise, provide production-ready code, and explain trade-offs."></textarea>
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="resetSystemPrompt()" class="px-4 py-2 rounded-full text-xs font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5">Reset Default</button>
+                <button onclick="saveSystemPrompt()" class="px-5 py-2 rounded-full text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white">Save Persona</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-lg flex items-center gap-2 transition-all">
+        <i data-lucide="info" class="w-4 h-4 text-blue-400 dark:text-blue-600"></i>
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <!-- Hidden Audio Element for Gemini TTS Playback -->
+    <audio id="tts-audio-player" class="hidden"></audio>
+
+    <script>
+        // ==========================================
+        // STATE & CONFIGURATION
+        // ==========================================
+        const apiKey = ""; // Provided automatically at runtime
+        
+        const state = {
+            currentModel: 'gemini-3-flash-preview',
+            useSearchGrounding: true,
+            systemInstruction: "You are Gemini, a helpful, intelligent, and thoughtful AI assistant built by Google. Format responses clearly using Markdown with clean headings, bullet points, and syntax-highlighted code blocks where appropriate.",
+            sessions: [],
+            activeSessionId: null,
+            attachedImage: null, // { base64: string, mimeType: string, name: string }
+            isGenerating: false,
+            sidebarCollapsed: false,
+            activeAudioMsgId: null
+        };
+
+        // Configure Marked.js with Highlight.js
+        marked.setOptions({
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    return hljs.highlight(code, { language: lang }).value;
+                }
+                return hljs.highlightAuto(code).value;
+            },
+            breaks: true,
+            gfm: true
+        });
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.getElementById('system-instruction-input').value = state.systemInstruction;
+            createNewChat(false);
+        });
+
+        // ==========================================
+        // UI & NAVIGATION CONTROLS
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const isMobile = window.innerWidth < 768;
+
+            if (isMobile) {
+                const shouldOpen = forceState !== undefined ? forceState : sidebar.classList.contains('-translate-x-full');
+                if (shouldOpen) {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                }
+            } else {
+                state.sidebarCollapsed = forceState !== undefined ? !forceState : !state.sidebarCollapsed;
+                const labels = document.querySelectorAll('.sidebar-label');
+                if (state.sidebarCollapsed) {
+                    sidebar.classList.remove('w-72');
+                    sidebar.classList.add('w-[72px]');
+                    labels.forEach(el => el.classList.add('hidden'));
+                } else {
+                    sidebar.classList.add('w-72');
+                    sidebar.classList.remove('w-[72px]');
+                    labels.forEach(el => el.classList.remove('hidden'));
+                }
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+            const label = document.getElementById('theme-label');
+            
+            icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            label.textContent = isDark ? 'Light theme' : 'Dark theme';
+            lucide.createIcons();
+        }
+
+        function toggleModelMenu() {
+            const menu = document.getElementById('model-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Close model menu when clicking outside
+        document.addEventListener('click', (e) => {
+            const btn = document.getElementById('model-dropdown-btn');
+            const menu = document.getElementById('model-menu');
+            if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function setModel(modelId, badgeLabel) {
+            state.currentModel = modelId;
+            document.getElementById('active-model-badge').textContent = badgeLabel;
+            document.getElementById('model-menu').classList.add('hidden');
+
+            const isImage = modelId === 'gemini-3.1-flash-image';
+            document.getElementById('check-flash').classList.toggle('hidden', isImage);
+            document.getElementById('check-image').classList.toggle('hidden', !isImage);
+            
+            const quickImagenBtn = document.getElementById('quick-imagen-btn');
+            const promptInput = document.getElementById('prompt-input');
+            if (isImage) {
+                quickImagenBtn.classList.add('bg-purple-500/15', 'text-purple-400');
+                promptInput.placeholder = "Describe the image you want Gemini 3.1 to create...";
+            } else {
+                quickImagenBtn.classList.remove('bg-purple-500/15', 'text-purple-400');
+                promptInput.placeholder = "Ask Gemini...";
+            }
+        }
+
+        function toggleImagenMode() {
+            if (state.currentModel === 'gemini-3.1-flash-image') {
+                setModel('gemini-3-flash-preview', '3 Flash');
+                showToast('Switched back to Gemini 3 Flash');
+            } else {
+                setModel('gemini-3.1-flash-image', '3.1 Imagen');
+                showToast('Imagen 3.1 Studio active — describe an image');
+            }
+            document.getElementById('prompt-input').focus();
+        }
+
+        function toggleGrounding() {
+            state.useSearchGrounding = !state.useSearchGrounding;
+            const btn = document.getElementById('grounding-toggle');
+            const status = document.getElementById('grounding-status');
+            
+            if (state.useSearchGrounding) {
+                status.textContent = 'ON';
+                btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400";
+                showToast('Google Search Grounding enabled');
+            } else {
+                status.textContent = 'OFF';
+                btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all bg-slate-200/60 dark:bg-white/5 border-transparent text-slate-500 dark:text-slate-400";
+                showToast('Google Search Grounding disabled');
+            }
+        }
+
+        function selectPresetMode(mode) {
+            if (window.innerWidth < 768) toggleSidebar(false);
+            if (mode === 'coding') {
+                setModel('gemini-3-flash-preview', '3 Flash');
+                state.systemInstruction = "You are an expert Staff Software Engineer. Write clean, well-architected, production-ready code with clear explanations and edge-case handling.";
+                document.getElementById('system-instruction-input').value = state.systemInstruction;
+                showToast('Coding Partner Gem activated');
+            } else if (mode === 'image') {
+                setModel('gemini-3.1-flash-image', '3.1 Imagen');
+                showToast('Imagen Studio activated');
+            } else if (mode === 'research') {
+                setModel('gemini-3-flash-preview', '3 Flash');
+                if (!state.useSearchGrounding) toggleGrounding();
+                state.systemInstruction = "You are a thorough Research Analyst. Use Google Search grounding to verify facts, cite sources clearly, and structure findings with executive summaries.";
+                document.getElementById('system-instruction-input').value = state.systemInstruction;
+                showToast('Deep Web Research Gem activated');
+            }
+            document.getElementById('prompt-input').focus();
+        }
+
+        function toggleSystemPromptModal(show) {
+            const modal = document.getElementById('system-modal');
+            modal.classList.toggle('hidden', !show);
+        }
+
+        function saveSystemPrompt() {
+            const val = document.getElementById('system-instruction-input').value.trim();
+            state.systemInstruction = val || "You are Gemini, a helpful AI assistant.";
+            toggleSystemPromptModal(false);
+            showToast('System instructions updated');
+        }
+
+        function resetSystemPrompt() {
+            const def = "You are Gemini, a helpful, intelligent, and thoughtful AI assistant built by Google. Format responses clearly using Markdown with clean headings, bullet points, and syntax-highlighted code blocks where appropriate.";
+            document.getElementById('system-instruction-input').value = def;
+            state.systemInstruction = def;
+            showToast('Reset to default instructions');
+        }
+
+        // ==========================================
+        // SESSION & HISTORY MANAGEMENT
+        // ==========================================
+        function createNewChat(switchModelBack = true) {
+            const id = 'chat_' + Date.now();
+            const newSession = {
+                id,
+                title: 'New chat',
+                messages: [],
+                updatedAt: Date.now()
+            };
+            state.sessions.unshift(newSession);
+            state.activeSessionId = id;
+            if (switchModelBack && state.currentModel === 'gemini-3.1-flash-image') {
+                setModel('gemini-3-flash-preview', '3 Flash');
+            }
+            clearAttachment();
+            renderHistorySidebar();
+            renderActiveSession();
+            if (window.innerWidth < 768) toggleSidebar(false);
+        }
+
+        function switchSession(id) {
+            state.activeSessionId = id;
+            renderHistorySidebar();
+            renderActiveSession();
+            if (window.innerWidth < 768) toggleSidebar(false);
+        }
+
+        function deleteSession(e, id) {
+            e.stopPropagation();
+            state.sessions = state.sessions.filter(s => s.id !== id);
+            if (state.sessions.length === 0) {
+                createNewChat(false);
+            } else if (state.activeSessionId === id) {
+                state.activeSessionId = state.sessions[0].id;
+                renderHistorySidebar();
+                renderActiveSession();
+            } else {
+                renderHistorySidebar();
+            }
+        }
+
+        function getActiveSession() {
+            return state.sessions.find(s => s.id === state.activeSessionId);
+        }
+
+        function renderHistorySidebar() {
+            const list = document.getElementById('chat-history-list');
+            list.innerHTML = '';
+
+            state.sessions.forEach(session => {
+                const isActive = session.id === state.activeSessionId;
+                const item = document.createElement('div');
+                item.onclick = () => switchSession(session.id);
+                item.className = `group flex items-center justify-between px-3 py-2 rounded-full cursor-pointer text-sm transition-colors ${
+                    isActive 
+                    ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300 font-medium' 
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover'
+                }`;
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <i data-lucide="message-square" class="w-4 h-4 shrink-0 opacity-70"></i>
+                        <span class="truncate">${escapeHtml(session.title)}</span>
+                    </div>
+                    <button onclick="deleteSession(event, '${session.id}')" title="Delete chat" class="opacity-0 group-hover:opacity-100 p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-opacity">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-slate-400 hover:text-red-400"></i>
+                    </button>
+                `;
+                list.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // INPUT & ATTACHMENT HANDLERS
+        // ==========================================
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 192) + 'px';
+        }
+
+        function handlePromptKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+            }
+        }
+
+        function useSuggestion(text) {
+            const input = document.getElementById('prompt-input');
+            input.value = text;
+            autoResizeTextarea(input);
+            handleSend();
+        }
+
+        function triggerImageSuggestion(promptText) {
+            setModel('gemini-3.1-flash-image', '3.1 Imagen');
+            const input = document.getElementById('prompt-input');
+            input.value = promptText;
+            autoResizeTextarea(input);
+            handleSend();
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const dataUrl = evt.target.result;
+                const base64 = dataUrl.split(',')[1];
+                state.attachedImage = {
+                    base64,
+                    mimeType: file.type || 'image/png',
+                    name: file.name,
+                    dataUrl
+                };
+                document.getElementById('attachment-thumb').src = dataUrl;
+                document.getElementById('attachment-name').textContent = file.name;
+                document.getElementById('attachment-preview-bar').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        function clearAttachment() {
+            state.attachedImage = null;
+            document.getElementById('attachment-preview-bar').classList.add('hidden');
+            document.getElementById('attachment-thumb').src = '';
+        }
+
+        function toggleVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Voice dictation is not supported in this browser');
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            
+            const micBtn = document.getElementById('mic-btn');
+            micBtn.classList.add('text-red-500', 'animate-pulse');
+            showToast('Listening...');
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                const input = document.getElementById('prompt-input');
+                input.value = (input.value ? input.value + ' ' : '') + transcript;
+                autoResizeTextarea(input);
+            };
+            recognition.onerror = () => {
+                showToast('Could not capture audio');
+            };
+            recognition.onend = () => {
+                micBtn.classList.remove('text-red-500', 'animate-pulse');
+            };
+            recognition.start();
+        }
+
+        // ==========================================
+        // CORE MESSAGE RENDERING
+        // ==========================================
+        function renderActiveSession() {
+            const session = getActiveSession();
+            const welcome = document.getElementById('welcome-screen');
+            const container = document.getElementById('messages-container');
+
+            if (!session || session.messages.length === 0) {
+                welcome.classList.remove('hidden');
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+
+            welcome.classList.add('hidden');
+            container.classList.remove('hidden');
+            container.innerHTML = '';
+
+            session.messages.forEach(msg => {
+                appendMessageElement(msg);
+            });
+
+            scrollToBottom();
+        }
+
+        function appendMessageElement(msg) {
+            const container = document.getElementById('messages-container');
+            const wrapper = document.createElement('div');
+            wrapper.id = `msg-${msg.id}`;
+            wrapper.className = 'animate-fadeIn';
+
+            if (msg.role === 'user') {
+                wrapper.innerHTML = `
+                    <div class="flex justify-end">
+                        <div class="max-w-[85%] sm:max-w-[75%] flex flex-col items-end gap-2">
+                            ${msg.imageUrl ? `<img src="${msg.imageUrl}" alt="Uploaded attachment" class="max-h-64 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm object-contain">` : ''}
+                            ${msg.text ? `<div class="px-5 py-3.5 rounded-3xl rounded-tr-sm bg-gemini-lightSurface dark:bg-gemini-darkSurface text-slate-800 dark:text-slate-100 text-[15px] leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.text)}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Model Response
+                const parsedHtml = msg.text ? marked.parse(msg.text) : '';
+                const sourcesHtml = (msg.sources && msg.sources.length > 0) ? `
+                    <div class="mt-4 pt-3 border-t border-slate-200/70 dark:border-white/10">
+                        <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
+                            <i data-lucide="globe" class="w-3.5 h-3.5 text-blue-400"></i>
+                            <span>Sources & Grounding</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${msg.sources.slice(0, 5).map(src => `
+                                <a href="${escapeHtml(src.uri)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-gemini-lightSidebar dark:bg-gemini-darkSidebar hover:bg-gemini-lightSurface dark:hover:bg-gemini-darkSurface border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 transition-colors max-w-[240px]">
+                                    <span class="truncate">${escapeHtml(src.title)}</span>
+                                    <i data-lucide="external-link" class="w-3 h-3 shrink-0 opacity-60"></i>
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : '';
+
+                const generatedImageHtml = msg.generatedImageUrl ? `
+                    <div class="my-3 relative group w-fit">
+                        <img src="${msg.generatedImageUrl}" alt="Generated artwork" class="max-w-full sm:max-w-md rounded-2xl border border-slate-200 dark:border-white/10 shadow-lg">
+                        <a href="${msg.generatedImageUrl}" download="gemini-imagen-${msg.id}.png" title="Download Image" class="absolute bottom-3 right-3 p-2.5 rounded-full bg-black/70 hover:bg-black text-white opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                ` : '';
+
+                wrapper.innerHTML = `
+                    <div class="flex items-start gap-3.5 sm:gap-4">
+                        <!-- Gemini Sparkle Avatar -->
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500/20 via-purple-500/20 to-pink-500/20 border border-blue-400/30 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-4 h-4 text-blue-400 ${msg.isLoading ? 'sparkle-spin' : ''}" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+                            </svg>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            ${msg.isLoading ? `
+                                <div class="space-y-2.5 py-2 max-w-md">
+                                    <div class="h-3.5 rounded-full shimmer-bar w-full"></div>
+                                    <div class="h-3.5 rounded-full shimmer-bar w-5/6"></div>
+                                    <div class="h-3.5 rounded-full shimmer-bar w-2/3"></div>
+                                </div>
+                            ` : `
+                                ${generatedImageHtml}
+                                ${parsedHtml ? `<div class="markdown-body text-[15px] text-slate-800 dark:text-[#e3e3e3]">${parsedHtml}</div>` : ''}
+                                ${sourcesHtml}
+                                
+                                <!-- Action Toolbar (TTS, Copy, Regenerate) -->
+                                <div class="flex items-center gap-1 mt-3 -ml-2">
+                                    ${msg.text ? `
+                                        <button onclick="speakMessage('${msg.id}')" id="tts-btn-${msg.id}" title="Listen aloud (Gemini TTS)" class="p-2 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-slate-500 dark:text-slate-400 transition-colors">
+                                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                        </button>
+                                        <button onclick="copyMessageText('${msg.id}')" title="Copy response" class="p-2 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-slate-500 dark:text-slate-400 transition-colors">
+                                            <i data-lucide="copy" class="w-4 h-4"></i>
+                                        </button>
+                                    ` : ''}
+                                    <button onclick="regenerateLastResponse()" title="Regenerate response" class="p-2 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-slate-500 dark:text-slate-400 transition-colors">
+                                        <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.appendChild(wrapper);
+            enhanceCodeBlocks(wrapper);
+            lucide.createIcons();
+        }
+
+        function enhanceCodeBlocks(containerEl) {
+            const preBlocks = containerEl.querySelectorAll('pre');
+            preBlocks.forEach(pre => {
+                if (pre.dataset.enhanced) return;
+                pre.dataset.enhanced = 'true';
+
+                const codeEl = pre.querySelector('code');
+                const langClass = Array.from(codeEl?.classList || []).find(c => c.startsWith('language-'));
+                const langName = langClass ? langClass.replace('language-', '') : 'code';
+
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between px-4 py-2 bg-[#282a2c] text-xs text-slate-300 border-b border-white/5';
+                header.innerHTML = `
+                    <span class="font-mono lowercase">${escapeHtml(langName)}</span>
+                    <button class="copy-code-btn flex items-center gap-1.5 hover:text-white transition-colors">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Copy code</span>
+                    </button>
+                `;
+
+                header.querySelector('.copy-code-btn').onclick = () => {
+                    copyToClipboard(codeEl.innerText);
+                    showToast('Code copied to clipboard');
+                };
+
+                pre.insertBefore(header, codeEl);
+            });
+        }
+
+        function scrollToBottom() {
+            const scroller = document.getElementById('chat-scroll-container');
+            scroller.scrollTop = scroller.scrollHeight;
+        }
+
+        // ==========================================
+        // GEMINI API INTEGRATIONS (TEXT, SEARCH, IMAGE, TTS)
+        // ==========================================
+        async function fetchWithBackoff(url, payload, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        if (response.status === 429 || response.status >= 500) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.error?.message || `API Error (${response.status})`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function handleSend() {
+            if (state.isGenerating) return;
+
+            const input = document.getElementById('prompt-input');
+            const text = input.value.trim();
+            const attachment = state.attachedImage;
+
+            if (!text && !attachment) return;
+
+            const session = getActiveSession();
+            if (!session) return;
+
+            // Update session title if first message
+            if (session.messages.length === 0) {
+                session.title = text ? (text.length > 36 ? text.slice(0, 36) + '...' : text) : 'Image analysis';
+                renderHistorySidebar();
+            }
+
+            // Add User Message
+            const userMsg = {
+                id: 'u_' + Date.now(),
+                role: 'user',
+                text,
+                imageUrl: attachment ? attachment.dataUrl : null,
+                inlineData: attachment ? { mimeType: attachment.mimeType, data: attachment.base64 } : null
+            };
+            session.messages.push(userMsg);
+
+            // Reset Input UI
+            input.value = '';
+            input.style.height = 'auto';
+            clearAttachment();
+
+            // Add Loading Model Placeholder
+            const botMsgId = 'm_' + (Date.now() + 1);
+            const botMsg = {
+                id: botMsgId,
+                role: 'model',
+                text: '',
+                isLoading: true
+            };
+            session.messages.push(botMsg);
+            renderActiveSession();
+
+            state.isGenerating = true;
+            document.getElementById('send-btn').disabled = true;
+
+            try {
+                // Determine whether to invoke Image Generation or Text/Multimodal Chat
+                const isImagePrompt = state.currentModel === 'gemini-3.1-flash-image' || 
+                                      (!attachment && /^(generate|create|draw|render)\s+(an?\s+)?(image|picture|photo|illustration|artwork|diagram)\b/i.test(text));
+
+                if (isImagePrompt) {
+                    await generateImageResponse(session, userMsg, botMsg);
+                } else {
+                    await generateTextResponse(session, botMsg);
+                }
+            } catch (error) {
+                botMsg.isLoading = false;
+                botMsg.text = `**Error:** ${error.message || 'Unable to reach Gemini services right now. Please try again.'}`;
+            } finally {
+                state.isGenerating = false;
+                document.getElementById('send-btn').disabled = false;
+                renderActiveSession();
+            }
+        }
+
+        async function generateTextResponse(session, botMsg) {
+            // Build multi-turn contents array excluding the loading placeholder
+            const contents = session.messages
+                .filter(m => !m.isLoading)
+                .map(m => {
+                    const parts = [];
+                    if (m.text) parts.push({ text: m.text });
+                    if (m.inlineData) {
+                        parts.push({
+                            inlineData: {
+                                mimeType: m.inlineData.mimeType,
+                                data: m.inlineData.data
+                            }
+                        });
+                    }
+                    return {
+                        role: m.role === 'user' ? 'user' : 'model',
+                        parts
+                    };
+                });
+
+            const payload = {
+                contents,
+                systemInstruction: {
+                    parts: [{ text: state.systemInstruction }]
+                }
+            };
+
+            if (state.useSearchGrounding) {
+                payload.tools = [{ google_search: {} }];
+            }
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const result = await fetchWithBackoff(apiUrl, payload);
+
+            const candidate = result.candidates?.[0];
+            const replyText = candidate?.content?.parts?.map(p => p.text).filter(Boolean).join('\n') || 'No response generated.';
+
+            // Extract Grounding Citations if available
+            let sources = [];
+            const groundingMetadata = candidate?.groundingMetadata;
+            if (groundingMetadata?.groundingAttributions) {
+                const seen = new Set();
+                sources = groundingMetadata.groundingAttributions
+                    .map(attr => ({
+                        uri: attr.web?.uri,
+                        title: attr.web?.title
+                    }))
+                    .filter(s => {
+                        if (!s.uri || !s.title || seen.has(s.uri)) return false;
+                        seen.add(s.uri);
+                        return true;
+                    });
+            }
+
+            botMsg.isLoading = false;
+            botMsg.text = replyText;
+            botMsg.sources = sources;
+        }
+
+        async function generateImageResponse(session, userMsg, botMsg) {
+            const parts = [{ text: userMsg.text || "Create a detailed artistic image" }];
+            if (userMsg.inlineData) {
+                parts.push({
+                    inlineData: {
+                        mimeType: userMsg.inlineData.mimeType,
+                        data: userMsg.inlineData.data
+                    }
+                });
+            }
+
+            const payload = {
+                contents: [{ role: 'user', parts }],
+                generationConfig: {
+                    responseModalities: ['TEXT', 'IMAGE']
+                }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+            const result = await fetchWithBackoff(apiUrl, payload);
+
+            const responseParts = result.candidates?.[0]?.content?.parts || [];
+            const imgPart = responseParts.find(p => p.inlineData);
+            const textPart = responseParts.find(p => p.text);
+
+            botMsg.isLoading = false;
+            if (imgPart) {
+                botMsg.generatedImageUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+                botMsg.text = textPart?.text || `Generated with **Gemini 3.1 Flash Image**`;
+            } else {
+                botMsg.text = textPart?.text || "I couldn't generate an image for that prompt. Try adjusting your description.";
+            }
+        }
+
+        async function regenerateLastResponse() {
+            if (state.isGenerating) return;
+            const session = getActiveSession();
+            if (!session || session.messages.length < 2) return;
+
+            // Remove trailing model message
+            if (session.messages[session.messages.length - 1].role === 'model') {
+                session.messages.pop();
+            }
+
+            const lastUserMsg = session.messages[session.messages.length - 1];
+            if (!lastUserMsg || lastUserMsg.role !== 'user') return;
+
+            const botMsg = {
+                id: 'm_' + Date.now(),
+                role: 'model',
+                text: '',
+                isLoading: true
+            };
+            session.messages.push(botMsg);
+            renderActiveSession();
+
+            state.isGenerating = true;
+            document.getElementById('send-btn').disabled = true;
+
+            try {
+                if (state.currentModel === 'gemini-3.1-flash-image') {
+                    await generateImageResponse(session, lastUserMsg, botMsg);
+                } else {
+                    await generateTextResponse(session, botMsg);
+                }
+            } catch (error) {
+                botMsg.isLoading = false;
+                botMsg.text = `**Error:** ${error.message}`;
+            } finally {
+                state.isGenerating = false;
+                document.getElementById('send-btn').disabled = false;
+                renderActiveSession();
+            }
+        }
+
+        // ==========================================
+        // GEMINI 2.5 FLASH TTS (READ ALOUD)
+        // ==========================================
+        async function speakMessage(msgId) {
+            const session = getActiveSession();
+            const msg = session?.messages.find(m => m.id === msgId);
+            if (!msg || !msg.text) return;
+
+            const player = document.getElementById('tts-audio-player');
+            const btn = document.getElementById(`tts-btn-${msgId}`);
+
+            // Stop if already playing this message
+            if (state.activeAudioMsgId === msgId && !player.paused) {
+                player.pause();
+                state.activeAudioMsgId = null;
+                btn.classList.remove('text-blue-400', 'animate-pulse');
+                return;
+            }
+
+            // Strip markdown symbols for cleaner speech
+            const plainText = msg.text.replace(/[#*`_>\[\]]/g, '').slice(0, 1200);
+            btn.classList.add('text-blue-400', 'animate-pulse');
+            showToast('Synthesizing Gemini voice...');
+
+            try {
+                const payload = {
+                    contents: [{
+                        parts: [{ text: plainText }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: "Aoede" }
+                            }
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                const result = await fetchWithBackoff(apiUrl, payload);
+
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+                if (!audioData) throw new Error('Audio synthesis unavailable');
+
+                const rateMatch = mimeType.match(/rate=(\d+)/);
+                const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                const pcmBuffer = base64ToArrayBuffer(audioData);
+                const pcm16 = new Int16Array(pcmBuffer);
+                const wavBlob = pcmToWav(pcm16, sampleRate);
+                const audioUrl = URL.createObjectURL(wavBlob);
+
+                state.activeAudioMsgId = msgId;
+                player.src = audioUrl;
+                player.onended = () => {
+                    btn.classList.remove('text-blue-400', 'animate-pulse');
+                    state.activeAudioMsgId = null;
+                };
+                await player.play();
+            } catch (err) {
+                btn.classList.remove('text-blue-400', 'animate-pulse');
+                showToast('Could not play audio response');
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16Samples, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2;
+            const dataLength = pcm16Samples.length * bytesPerSample;
+            const buffer = new ArrayBuffer(44 + dataLength);
+            const view = new DataView(buffer);
+
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + dataLength, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
+            view.setUint16(32, numChannels * bytesPerSample, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataLength, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16Samples.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16Samples[i], true);
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        // ==========================================
+        // UTILITY HELPERS
+        // ==========================================
+        function copyMessageText(msgId) {
+            const session = getActiveSession();
+            const msg = session?.messages.find(m => m.id === msgId);
+            if (!msg || !msg.text) return;
+            copyToClipboard(msg.text);
+            showToast('Response copied to clipboard');
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                // Fallback ignored
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

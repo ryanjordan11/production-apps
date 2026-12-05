@@ -52,7 +52,7 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)** · Code: [`apps/pulse-music-streaming.html`](apps/pulse-music-streaming.html)
 
-## 35 more apps
+## 38 more apps
 
 ### 000Labs.xyz
 [![000Labs.xyz — Become Your Own AI Provider](screenshots/000labs-xyz.png)](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz.html)
@@ -263,6 +263,24 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 *Upload a photo and generate styled collections from look packs*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/commandos.html)** · Code: [`apps/commandos.html`](apps/commandos.html) · React source: [`src/commandos.tsx`](src/commandos.tsx)
+
+### Gemini Full Production Clone
+[![Gemini Full Production Clone](screenshots/gemini-full-production-clone.png)](https://ryanjordan11.github.io/production-apps/apps/gemini-full-production-clone.html)
+*Gemini-style chat with Gems, Imagen Studio and Deep Web Research*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/gemini-full-production-clone.html)** · Code: [`apps/gemini-full-production-clone.html`](apps/gemini-full-production-clone.html)
+
+### Meta Masters Remixer
+[![Meta Masters Remixer](screenshots/meme-remixer.png)](https://ryanjordan11.github.io/production-apps/apps/meme-remixer.html)
+*Bulk upload images, remix colors and imprint a watermark*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/meme-remixer.html)** · Code: [`apps/meme-remixer.html`](apps/meme-remixer.html)
+
+### ChatGPT Clone (Command Center)
+[![ChatGPT Clone (Command Center)](screenshots/chatgpt-clone.png)](https://ryanjordan11.github.io/production-apps/apps/chatgpt-clone.html)
+*Operator-style chat with history log, model picker and quick actions*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/chatgpt-clone.html)** · Code: [`apps/chatgpt-clone.html`](apps/chatgpt-clone.html) · React source: [`src/chatgpt_clone.tsx`](src/chatgpt_clone.tsx)
 
 ## Live hosted apps
 
