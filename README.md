@@ -1,6 +1,6 @@
 # Production Apps
 
-A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a single HTML file in `apps/`, with a screenshot in `screenshots/`. Click any screenshot to open the live app.
+A collection of 51 production-ready web apps built by Ryan Jordan. Each app is a single HTML file in `apps/`, with a screenshot in `screenshots/`. Click any screenshot to open the live app.
 
 ## Original 8
 
