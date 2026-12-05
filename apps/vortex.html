@@ -89,7 +89,7 @@ const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAt
 const sp=document.getElementById('spirals');
 const defs=mk('defs',{});const lg=mk('linearGradient',{id:'gg',x1:'0',y1:'0',x2:'1',y2:'1'});
 [['0%','#8d6b2c'],['45%','#f3dfa6'],['70%','#b48cf0'],['100%','#7fd6e6']].forEach(([o,c])=>lg.appendChild(mk('stop',{offset:o,'stop-color':c})));defs.appendChild(lg);sp.appendChild(defs);
-for(let k=0;k<6;k++){let d='';const off=k*Math.PI/3;for(let i=0;i<=420;i++){const th=i*0.045;const r=4*Math.exp(0.1*th);const x=r*Math.cos(th+off),y=r*Math.sin(th+off);if(r>290)break;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}
+for(let k=0;k<6;k++){let d='';const off=k*Math.PI/3;for(let i=0;i<=1000;i++){const th=i*0.045;const r=4*Math.exp(0.1*th);const x=r*Math.cos(th+off),y=r*Math.sin(th+off);if(r>290)break;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}
 const p=mk('path',{d,stroke:'url(#gg)',opacity:(0.45+k*0.09).toFixed(2)});p.style.animationDelay=(k*0.35)+'s';sp.appendChild(p);}
 // Tile 1: orbit rings with dots
 const g1=document.getElementById('g1');for(let i=1;i<=7;i++){g1.appendChild(mk('ellipse',{cx:0,cy:0,rx:12*i,ry:6*i,fill:'none',stroke:i%2?'#d8b46a':'#7fd6e6','stroke-opacity':.5,'stroke-width':.6,transform:`rotate(${i*26})`}));}
