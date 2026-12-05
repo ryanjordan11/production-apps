@@ -191,3 +191,22 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 *Vibe Workspace*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/vibe-workspace.html)** · Code: [`apps/vibe-workspace.html`](apps/vibe-workspace.html)
+
+## Live hosted apps
+
+### Boom Apps
+[![Boom Apps](screenshots/live-boom-apps.png)](https://boom-bang-apps.vercel.app/)
+*One hub for Caravan (camping and travel marketplace), Shortly (URL shortener), Moneywise (spending tracker), PersonaForge (AI character studio) and a Gemini-style chat interface.*
+
+**[Open Boom Apps](https://boom-bang-apps.vercel.app/)**
+
+### Ara bot site
+[![Ara bot site](screenshots/live-ara-botapp.png)](https://botapp-site.vercel.app/)
+*Ara, your busywork, handled.*
+
+**[Open Ara](https://botapp-site.vercel.app/)**
+
+### Games on Google Sites
+- **[The Chronos Protocol, Escape Room](https://sites.google.com/view/the-chronos-protocol-escape-ro/full-page-embed)**
+- **[Guess the Lie](https://sites.google.com/view/guess-the-lie/full-page-embed)**
+- **[Pac-Man Arcade Edition](https://sites.google.com/view/pac-manarcadeedition/full-page-embed)**
