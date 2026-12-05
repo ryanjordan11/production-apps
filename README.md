@@ -200,6 +200,36 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open Boom Apps](https://boom-bang-apps.vercel.app/)**
 
+### Caravan
+[![Caravan](screenshots/live-caravan.png)](https://boom-bang-apps.vercel.app/Caravan%20Camping%20%20Rentals.html)
+*Camping and travel marketplace, hosted on Boom Apps.*
+
+**[Open Caravan](https://boom-bang-apps.vercel.app/Caravan%20Camping%20%20Rentals.html)**
+
+### Shortly
+[![Shortly](screenshots/live-shortly.png)](https://boom-bang-apps.vercel.app/Shortly%20URL%20Shortener.html)
+*URL shortener, hosted on Boom Apps.*
+
+**[Open Shortly](https://boom-bang-apps.vercel.app/Shortly%20URL%20Shortener.html)**
+
+### Moneywise
+[![Moneywise](screenshots/live-moneywise.png)](https://boom-bang-apps.vercel.app/Where%20Did%20My%20Money%20Go%20%20Interactive%20Spending%20Tracker.html)
+*Spending tracker, hosted on Boom Apps.*
+
+**[Open Moneywise](https://boom-bang-apps.vercel.app/Where%20Did%20My%20Money%20Go%20%20Interactive%20Spending%20Tracker.html)**
+
+### PersonaForge
+[![PersonaForge](screenshots/live-personaforge.png)](https://boom-bang-apps.vercel.app/ai_character_creator.html)
+*AI character studio, hosted on Boom Apps.*
+
+**[Open PersonaForge](https://boom-bang-apps.vercel.app/ai_character_creator.html)**
+
+### Gemini
+[![Gemini](screenshots/live-gemini.png)](https://boom-bang-apps.vercel.app/gemini_full_production_clone.html)
+*Gemini-style chat interface, hosted on Boom Apps.*
+
+**[Open Gemini](https://boom-bang-apps.vercel.app/gemini_full_production_clone.html)**
+
 ### Ara bot site
 [![Ara bot site](screenshots/live-ara-botapp.png)](https://botapp-site.vercel.app/)
 *Ara, your busywork, handled.*
