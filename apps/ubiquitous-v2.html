@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a10" />
+  <title>Ubiquitous — AI You Can Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html { scroll-behavior: smooth; }
+    body { background:#070a10; color:#f4f6fb; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .grid-bg { background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px); background-size:48px 48px; mask-image:linear-gradient(to bottom,black,transparent 90%); }
+    .blue { color:#65a9ff; }
+    .blue-bg { background:#65a9ff; color:#07101f; }
+    .card { background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025)); border:1px solid rgba(255,255,255,.1); }
+    .hero-glow { box-shadow:0 0 100px rgba(70,145,255,.17); }
+    .orb { pointer-events:none; filter:blur(1px); }
+    .motion-ready [data-reveal] { opacity:0; transform:translateY(28px); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="fixed top-0 z-50 w-full border-b border-white/10 bg-[#070a10]/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
+      <a href="#top" class="flex items-center gap-3 font-semibold tracking-tight"><span class="grid h-8 w-8 place-items-center rounded-lg blue-bg text-sm font-black">U</span><span>ubiquitous<span class="blue">.</span></span></a>
+      <nav class="hidden items-center gap-8 text-sm text-zinc-400 md:flex"><a href="#architecture" class="transition hover:text-white">Architecture</a><a href="#evidence" class="transition hover:text-white">Evidence</a><a href="#challenge" class="transition hover:text-white">Test it</a></nav>
+      <a href="#challenge" class="rounded-full border border-white/15 px-4 py-2 text-sm font-medium transition hover:border-blue-400/60 hover:text-blue-200">Explore Ubiquitous</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="relative isolate overflow-hidden pt-36 pb-24 lg:pt-48 lg:pb-36">
+      <div class="grid-bg absolute inset-0 -z-10"></div>
+      <div id="hero-aura" class="absolute left-1/2 top-16 -z-10 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-blue-500/15 blur-3xl"></div>
+      <div class="orb absolute right-[12%] top-40 -z-10 h-3 w-3 rounded-full bg-blue-300 shadow-[0_0_25px_8px_rgba(101,169,255,.35)]"></div>
+      <div class="orb absolute right-[22%] top-72 -z-10 h-2 w-2 rounded-full bg-sky-100 shadow-[0_0_20px_6px_rgba(125,211,252,.3)]"></div>
+      <div class="mx-auto max-w-7xl px-6 lg:px-10">
+        <div class="max-w-5xl">
+          <div data-hero class="mb-8 inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-400/5 px-4 py-2 text-xs uppercase tracking-[.22em] text-blue-200"><span class="h-2 w-2 rounded-full bg-blue-400"></span> AI reliability and control architecture</div>
+          <h1 data-hero class="max-w-5xl text-5xl font-semibold leading-[.98] tracking-[-.055em] sm:text-7xl lg:text-[7.4rem]">AI you can<br/><span class="blue">control.</span></h1>
+          <p data-hero class="mt-8 max-w-2xl text-lg leading-8 text-zinc-400 sm:text-xl">AI forgets. AI drifts. AI makes things up. Ubiquitous moves memory, authority, permissions, evidence, and execution outside the model.</p>
+          <div data-hero class="mt-10 flex flex-col gap-3 sm:flex-row"><a href="#architecture" class="blue-bg rounded-full px-6 py-3 text-center text-sm font-bold transition hover:brightness-110">See the architecture <span class="ml-2">→</span></a><a href="#evidence" class="rounded-full border border-white/15 px-6 py-3 text-center text-sm font-semibold text-zinc-200 transition hover:border-white/35">View the evidence</a></div>
+        </div>
+        <div class="mt-20 grid gap-4 sm:grid-cols-3">
+          <div data-reveal class="card hero-glow rounded-2xl p-6"><p class="text-4xl font-semibold tracking-tight blue">10,000</p><p class="mt-2 text-sm text-zinc-400">perfect recorded verbatim-recall tests</p></div>
+          <div data-reveal class="card rounded-2xl p-6"><p class="text-4xl font-semibold tracking-tight blue">0%</p><p class="mt-2 text-sm text-zinc-400">observed hallucinations across 1,020+ verified tests</p></div>
+          <div data-reveal class="card rounded-2xl p-6"><p class="text-4xl font-semibold tracking-tight blue">External</p><p class="mt-2 text-sm text-zinc-400">memory, rules, authority, and validation</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="border-t border-white/10 py-24 lg:py-32">
+      <div class="mx-auto grid max-w-7xl gap-14 px-6 lg:grid-cols-[.8fr_1.2fr] lg:px-10">
+        <div><p data-reveal class="mb-5 text-xs font-semibold uppercase tracking-[.25em] blue">The architectural shift</p><h2 data-reveal class="text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">The model is a component.<br/><span class="text-zinc-500">The architecture governs.</span></h2><p data-reveal class="mt-7 max-w-md leading-7 text-zinc-400">Ubiquitous is not primarily another language model. It is a controlled system layer that works with different providers while governing what AI can access, claim, remember, and do.</p></div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div data-reveal class="card feature-card rounded-2xl p-6"><div class="mb-8 text-2xl blue">◈</div><h3 class="text-lg font-semibold">External memory</h3><p class="mt-3 text-sm leading-6 text-zinc-400">Persistent, user-owned information lives outside the model and can be retrieved exactly when required.</p></div>
+          <div data-reveal class="card feature-card rounded-2xl p-6"><div class="mb-8 text-2xl blue">⌁</div><h3 class="text-lg font-semibold">Controlled context</h3><p class="mt-3 text-sm leading-6 text-zinc-400">Explicit context assembly controls what information is injected into every request.</p></div>
+          <div data-reveal class="card feature-card rounded-2xl p-6"><div class="mb-8 text-2xl blue">◇</div><h3 class="text-lg font-semibold">Evidence boundaries</h3><p class="mt-3 text-sm leading-6 text-zinc-400">The system can require evidence, preserve exact text, and abstain when information is missing.</p></div>
+          <div data-reveal class="card feature-card rounded-2xl p-6"><div class="mb-8 text-2xl blue">⊘</div><h3 class="text-lg font-semibold">Permission control</h3><p class="mt-3 text-sm leading-6 text-zinc-400">Defined rules and validation restrict what the model is authorized to access or execute.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="evidence" class="relative overflow-hidden border-y border-white/10 py-24 lg:py-32"><div id="evidence-wash" class="absolute inset-0 bg-gradient-to-br from-blue-400/[.08] via-transparent to-transparent"></div><div class="relative mx-auto max-w-7xl px-6 lg:px-10"><div class="max-w-3xl"><p data-reveal class="mb-5 text-xs font-semibold uppercase tracking-[.25em] blue">Evidence over confidence</p><h2 data-reveal class="text-4xl font-semibold tracking-tight sm:text-6xl">Reliability should survive testing.</h2><p data-reveal class="mt-7 text-lg leading-8 text-zinc-400">The strongest evidence is not a confident answer. It is a reproducible test with fixed inputs, defined pass/fail criteria, and exact scoring.</p></div><div class="mt-14 grid gap-4 md:grid-cols-3"><div data-reveal class="card evidence-card rounded-2xl p-7"><p class="text-sm text-zinc-500">01 / Recall</p><p class="mt-10 text-lg font-medium">Character-for-character retrieval, not “close enough” answers.</p></div><div data-reveal class="card evidence-card rounded-2xl p-7"><p class="text-sm text-zinc-500">02 / Adversarial</p><p class="mt-10 text-lg font-medium">Prompt injection, permission attacks, conflicting instructions, and near-duplicate records.</p></div><div data-reveal class="card evidence-card rounded-2xl p-7"><p class="text-sm text-zinc-500">03 / Verification</p><p class="mt-10 text-lg font-medium">Human-checked, independent, reproducible evaluation over model confidence.</p></div></div></div></section>
+
+    <section id="challenge" class="py-24 lg:py-32"><div class="mx-auto max-w-4xl px-6 text-center lg:px-10"><p data-reveal class="mb-5 text-xs font-semibold uppercase tracking-[.25em] blue">The challenge</p><h2 data-reveal class="text-5xl font-semibold tracking-[-.04em] sm:text-7xl">Don’t take my word for it.<br/><span class="blue">Test it.</span></h2><p data-reveal class="mx-auto mt-8 max-w-2xl text-lg leading-8 text-zinc-400">Use a hidden dataset. Start a fresh conversation. Try to break the controls. Score every answer exactly.</p><div data-reveal class="mt-10 flex flex-col justify-center gap-3 sm:flex-row"><a href="https://www.ubiquitousai.dev" target="_blank" rel="noreferrer" class="blue-bg rounded-full px-7 py-3 font-bold transition hover:brightness-110">Visit ubiquitousai.dev ↗</a><a href="#top" class="rounded-full border border-white/15 px-7 py-3 font-semibold transition hover:border-white/35">Back to top ↑</a></div></div></section>
+  </main>
+  <footer class="border-t border-white/10 py-8"><div class="mx-auto flex max-w-7xl flex-col gap-3 px-6 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between lg:px-10"><span>© 2026 Ubiquitous</span><span>AI you can control — not merely prompt.</span></div></footer>
+
+  <script type="module">
+    import { animate, inView } from 'https://esm.sh/framer-motion@11.11.17';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      document.documentElement.classList.add('motion-ready');
+      const hero = [...document.querySelectorAll('[data-hero]')];
+      hero.forEach((el, i) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(24px)';
+        animate(el, { opacity: [0, 1], y: [24, 0] }, { duration: .72, delay: .12 + i * .13, ease: [0.22, 1, 0.36, 1] });
+      });
+      document.querySelectorAll('[data-reveal]').forEach((el) => {
+        inView(el, () => {
+          animate(el, { opacity: [0, 1], y: [28, 0] }, { duration: .72, ease: [0.22, 1, 0.36, 1] });
+        }, { margin: '0px 0px -10% 0px', amount: .12 });
+      });
+      animate('#hero-aura', { scale: [0.92, 1.08, 0.96], opacity: [.55, .9, .65] }, { duration: 9, repeat: Infinity, ease: 'easeInOut' });
+      animate('.orb', { y: [0, -22, 5, 0], x: [0, 12, -8, 0], opacity: [.5, 1, .7, .5] }, { duration: 7, repeat: Infinity, ease: 'easeInOut', delay: .3 });
+      animate('#evidence-wash', { opacity: [.45, 1, .55] }, { duration: 8, repeat: Infinity, ease: 'easeInOut' });
+      document.querySelectorAll('.feature-card, .evidence-card').forEach((card) => {
+        card.addEventListener('mouseenter', () => animate(card, { y: -6, borderColor: 'rgba(101,169,255,.45)' }, { duration: .22 }));
+        card.addEventListener('mouseleave', () => animate(card, { y: 0, borderColor: 'rgba(255,255,255,.1)' }, { duration: .25 }));
+      });
+      document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click', () => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) animate(target, { opacity: [0.75, 1] }, { duration: .45 });
+      }));
+    }
+  </script>
+</body>
+</html>

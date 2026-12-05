@@ -1,6 +1,6 @@
 # Production Apps
 
-A collection of 26 production-ready web apps built by Ryan Jordan. Each app is a single HTML file in `apps/`, with a screenshot in `screenshots/`. Click any screenshot to open the live app.
+A collection of 29 production-ready web apps built by Ryan Jordan. Each app is a single HTML file in `apps/`, with a screenshot in `screenshots/`. Click any screenshot to open the live app.
 
 ## Original 8
 
@@ -52,7 +52,7 @@ A collection of 26 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)** · Code: [`apps/pulse-music-streaming.html`](apps/pulse-music-streaming.html)
 
-## 18 more apps
+## 21 more apps
 
 ### 000Labs.xyz
 [![000Labs.xyz — Become Your Own AI Provider](screenshots/000labs-xyz.png)](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz.html)
@@ -65,6 +65,12 @@ A collection of 26 production-ready web apps built by Ryan Jordan. Each app is a
 *Own Your AI Provider*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/000labs.html)** · Code: [`apps/000labs.html`](apps/000labs.html)
+
+### AI Chat Components Gallery
+[![AI Chat Components Gallery](screenshots/ai-chat-components-gallery.png)](https://ryanjordan11.github.io/production-apps/apps/ai-chat-components-gallery.html)
+*AI Chat Components Gallery*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/ai-chat-components-gallery.html)** · Code: [`apps/ai-chat-components-gallery.html`](apps/ai-chat-components-gallery.html)
 
 ### AI Gateway
 [![AI Gateway — Compare Landing Pages](screenshots/ai-gateway.png)](https://ryanjordan11.github.io/production-apps/apps/ai-gateway.html)
@@ -120,6 +126,12 @@ A collection of 26 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/hello-hero.html)** · Code: [`apps/hello-hero.html`](apps/hello-hero.html)
 
+### Neon Digital Clock
+[![Neon Digital Clock](screenshots/neon-digital-clock.png)](https://ryanjordan11.github.io/production-apps/apps/neon-digital-clock.html)
+*Neon Digital Clock*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/neon-digital-clock.html)** · Code: [`apps/neon-digital-clock.html`](apps/neon-digital-clock.html)
+
 ### Neon Grid Interceptor
 [![Neon Grid Interceptor](screenshots/neon-grid-interceptor.png)](https://ryanjordan11.github.io/production-apps/apps/neon-grid-interceptor.html)
 *Neon Grid Interceptor*
@@ -149,6 +161,12 @@ A collection of 26 production-ready web apps built by Ryan Jordan. Each app is a
 *Video App*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/streamly.html)** · Code: [`apps/streamly.html`](apps/streamly.html)
+
+### Ubiquitous (v2)
+[![Ubiquitous — AI You Can Control](screenshots/ubiquitous-v2.png)](https://ryanjordan11.github.io/production-apps/apps/ubiquitous-v2.html)
+*AI You Can Control*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/ubiquitous-v2.html)** · Code: [`apps/ubiquitous-v2.html`](apps/ubiquitous-v2.html)
 
 ### Ubiquitous
 [![Ubiquitous — AI you can control](screenshots/ubiquitous.png)](https://ryanjordan11.github.io/production-apps/apps/ubiquitous.html)
