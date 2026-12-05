@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vortex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#060b1a;--char:#0d0f14;--gold:#d8b46a;--gold2:#f3dfa6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--navy);color:#e9e4d8;overflow-x:hidden;font-family:Inter,sans-serif}
+#field{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain 8s steps(10) infinite}
+@keyframes grain{50%{transform:translate(-5%,4%)}100%{transform:translate(3%,-6%)}}
+section{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(72px,16vw,220px);letter-spacing:.18em;padding-left:.18em;
+background:linear-gradient(110deg,#8d6b2c 0%,var(--gold2) 30%,#b48cf0 48%,#7fd6e6 58%,var(--gold) 72%,#8d6b2c 100%);background-size:250% 100%;
+-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 9s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero .sub{position:absolute;bottom:9vh;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.6em;text-transform:uppercase;color:rgba(216,180,106,.7)}
+.hero .sub::after{content:"";display:block;width:1px;height:48px;margin:18px auto 0;background:linear-gradient(var(--gold),transparent);animation:drop 2.4s ease-in-out infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(216,180,106,.18)}
+.orbit{position:absolute;width:min(90vmin,820px);aspect-ratio:1}
+.orbit .ring{inset:0;animation:spin 40s linear infinite}
+.orbit .ring:nth-child(2){inset:8%;border-style:dashed;border-color:rgba(127,214,230,.15);animation-duration:60s;animation-direction:reverse}
+.orbit .ring:nth-child(3){inset:18%;border-color:rgba(180,140,240,.18);animation-duration:28s}
+.orbit .ring:nth-child(4){inset:30%;border-top-color:var(--gold);animation-duration:12s}
+.orbit .ring::before{content:"";position:absolute;top:-3px;left:50%;width:6px;height:6px;border-radius:50%;background:var(--gold2);box-shadow:0 0 18px 4px rgba(243,223,166,.6)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Swirl section */
+.swirl{background:radial-gradient(ellipse at center,rgba(6,11,26,0) 0%,rgba(6,11,26,.85) 70%)}
+.conic{position:absolute;width:min(110vmin,1100px);aspect-ratio:1;border-radius:50%;
+background:conic-gradient(from 0deg,#0d0f14,#d8b46a33,#060b1a,#7fd6e633,#0d0f14,#b48cf033,#060b1a,#d8b46a55,#0d0f14);
+filter:blur(30px);animation:spin 24s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.spiral-svg{position:relative;width:min(80vmin,720px);height:auto;animation:spin 70s linear infinite reverse}
+.spiral-svg path{fill:none;stroke-width:1.1;stroke-linecap:round;stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 7s cubic-bezier(.6,.1,.2,1) forwards infinite alternate}
+@keyframes draw{to{stroke-dashoffset:0}}
+.word{position:absolute;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(36px,7vw,96px);color:var(--gold2);letter-spacing:.08em;text-shadow:0 0 40px rgba(216,180,106,.35)}
+/* Geometry section */
+.geo{gap:0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,3vw,36px);width:min(1100px,90vw)}
+.tile{aspect-ratio:1;position:relative;border:1px solid rgba(216,180,106,.16);background:linear-gradient(160deg,rgba(13,15,20,.75),rgba(6,11,26,.4));backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .8s cubic-bezier(.2,.7,.2,1),border-color .8s}
+.tile:hover{transform:translateY(-6px);border-color:rgba(243,223,166,.5)}
+.tile svg{width:78%;height:78%}
+.t1 svg{animation:spin 30s linear infinite}
+.t2 svg g{transform-origin:50% 50%;animation:breathe 6s ease-in-out infinite}
+.t3 svg{animation:spin 18s linear infinite reverse}
+@keyframes breathe{0%,100%{transform:scale(.82) rotate(0)}50%{transform:scale(1) rotate(45deg)}}
+.label{position:absolute;bottom:14px;left:16px;font-size:10px;letter-spacing:.5em;text-transform:uppercase;color:rgba(216,180,106,.6)}
+.final h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(48px,10vw,140px);letter-spacing:.3em;padding-left:.3em;color:transparent;-webkit-text-stroke:1px rgba(243,223,166,.55)}
+.final .glow{position:absolute;width:60vmin;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(216,180,106,.25),rgba(180,140,240,.08) 45%,transparent 70%);animation:pulse 6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.15);opacity:1}}
+footer{position:relative;z-index:2;text-align:center;padding:40px 0 50px;font-size:10px;letter-spacing:.6em;color:rgba(216,180,106,.45);text-transform:uppercase}
+[data-depth]{will-change:transform}
+@media(max-width:640px){.tiles{grid-template-columns:1fr;width:70vw}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important}}
+</style></head><body>
+<canvas id="field"></canvas><div class="grain"></div>
+
+<section class="hero">
+  <div class="orbit" data-depth="0.25"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+  <h1 data-depth="-0.1">VORTEX</h1>
+  <div class="sub">Studies in form &amp; motion</div>
+</section>
+
+<section class="swirl">
+  <div class="conic" data-depth="0.35"></div>
+  <svg class="spiral-svg" viewBox="-300 -300 600 600" id="spirals" data-depth="0.15"></svg>
+  <div class="word" data-depth="-0.2">Spiral</div>
+</section>
+
+<section class="geo">
+  <div class="tiles" data-depth="0.08">
+    <div class="tile t1"><svg viewBox="-100 -100 200 200" id="g1"></svg><span class="label">I · Orbit</span></div>
+    <div class="tile t2"><svg viewBox="-100 -100 200 200"><g id="g2"></g></svg><span class="label">II · Bloom</span></div>
+    <div class="tile t3"><svg viewBox="-100 -100 200 200" id="g3"></svg><span class="label">III · Helix</span></div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="glow" data-depth="0.3"></div>
+  <h2 data-depth="-0.15">FORM</h2>
+</section>
+<footer>Vortex · Ryan Jordan</footer>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+// Golden spirals
+const sp=document.getElementById('spirals');
+const defs=mk('defs',{});const lg=mk('linearGradient',{id:'gg',x1:'0',y1:'0',x2:'1',y2:'1'});
+[['0%','#8d6b2c'],['45%','#f3dfa6'],['70%','#b48cf0'],['100%','#7fd6e6']].forEach(([o,c])=>lg.appendChild(mk('stop',{offset:o,'stop-color':c})));defs.appendChild(lg);sp.appendChild(defs);
+for(let k=0;k<6;k++){let d='';const off=k*Math.PI/3;for(let i=0;i<=420;i++){const th=i*0.045;const r=4*Math.exp(0.1*th);const x=r*Math.cos(th+off),y=r*Math.sin(th+off);if(r>290)break;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}
+const p=mk('path',{d,stroke:'url(#gg)',opacity:(0.45+k*0.09).toFixed(2)});p.style.animationDelay=(k*0.35)+'s';sp.appendChild(p);}
+// Tile 1: orbit rings with dots
+const g1=document.getElementById('g1');for(let i=1;i<=7;i++){g1.appendChild(mk('ellipse',{cx:0,cy:0,rx:12*i,ry:6*i,fill:'none',stroke:i%2?'#d8b46a':'#7fd6e6','stroke-opacity':.5,'stroke-width':.6,transform:`rotate(${i*26})`}));}
+g1.appendChild(mk('circle',{r:5,fill:'#f3dfa6'}));
+// Tile 2: bloom of rotated squares
+const g2=document.getElementById('g2');for(let i=0;i<18;i++){g2.appendChild(mk('rect',{x:-55,y:-55,width:110,height:110,fill:'none',stroke:i%3==0?'#b48cf0':'#d8b46a','stroke-opacity':.45,'stroke-width':.6,transform:`rotate(${i*10}) scale(${1-i*0.035})`}));}
+// Tile 3: helix of circles
+const g3=document.getElementById('g3');for(let i=0;i<60;i++){const a=i*0.42,r=i*1.45;g3.appendChild(mk('circle',{cx:(r*Math.cos(a)).toFixed(1),cy:(r*Math.sin(a)).toFixed(1),r:(1+i*0.09).toFixed(2),fill:'none',stroke:i%2?'#7fd6e6':'#f3dfa6','stroke-opacity':.6,'stroke-width':.6}));}
+// Particle vortex field
+const c=document.getElementById('field'),x=c.getContext('2d');let W,H,DPR=Math.min(2,devicePixelRatio||1);
+function rs(){W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0);}rs();addEventListener('resize',rs);
+const cols=['216,180,106','243,223,166','180,140,240','127,214,230'];
+const P=Array.from({length:Math.min(900,Math.floor(innerWidth*0.7))},()=>({a:Math.random()*Math.PI*2,r:20+Math.random()*Math.max(innerWidth,innerHeight)*0.7,s:0.0006+Math.random()*0.0025,z:Math.random(),c:cols[Math.random()*4|0]}));
+let mx=0,my=0,sy=0;addEventListener('mousemove',e=>{mx=(e.clientX/W-.5);my=(e.clientY/H-.5);});addEventListener('scroll',()=>{sy=scrollY;},{passive:true});
+function frame(t){x.fillStyle='rgba(6,11,26,0.18)';x.fillRect(0,0,W,H);
+const cx=W/2+mx*40,cy=H/2+my*40-sy*0.15;
+for(const p of P){p.a+=p.s*(1+300/(p.r+40));p.r-=0.08+p.z*0.15;if(p.r<6){p.r=Math.max(W,H)*0.75;}
+const tw=p.a+p.r*0.004;const px=cx+Math.cos(tw)*p.r,py=cy+Math.sin(tw)*p.r*0.62;
+x.fillStyle=`rgba(${p.c},${0.25+p.z*0.6})`;x.beginPath();x.arc(px,py,0.4+p.z*1.3,0,6.283);x.fill();}
+requestAnimationFrame(frame);}requestAnimationFrame(frame);
+// Parallax
+const layers=[...document.querySelectorAll('[data-depth]')];
+function par(){const vh=innerHeight;for(const el of layers){const r=el.parentElement.getBoundingClientRect();const off=(r.top+r.height/2-vh/2);const d=parseFloat(el.dataset.depth);el.style.translate=`${mx*d*-60}px ${off*d}px`;}requestAnimationFrame(par);}requestAnimationFrame(par);
+</script></body></html>
