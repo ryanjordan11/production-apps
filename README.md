@@ -52,7 +52,7 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)** · Code: [`apps/pulse-music-streaming.html`](apps/pulse-music-streaming.html)
 
-## 39 more apps
+## 43 more apps
 
 ### 000Labs.xyz
 [![000Labs.xyz — Become Your Own AI Provider](screenshots/000labs-xyz.png)](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz.html)
@@ -287,6 +287,30 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 *Library view with media, projects, apps and files, plus chat, Imagine and automations sidebar*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/library-workspace.html)** · Code: [`apps/library-workspace.html`](apps/library-workspace.html)
+
+### Mac Desktop with Glass Folders
+[![Mac Desktop with Glass Folders](screenshots/mac-desktop-glass-folders.png)](https://ryanjordan11.github.io/production-apps/apps/mac-desktop-glass-folders.html)
+*macOS-style desktop with frosted-glass project folders and a dock*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/mac-desktop-glass-folders.html)** · Code: [`apps/mac-desktop-glass-folders.html`](apps/mac-desktop-glass-folders.html)
+
+### The Rock Benchmark, Live Dashboard
+[![The Rock Benchmark, Live Dashboard](screenshots/rock-benchmark-live-dashboard.png)](https://ryanjordan11.github.io/production-apps/apps/rock-benchmark-live-dashboard.html)
+*1.5M characters verbatim, SHA-256 verified, no LLM judge*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/rock-benchmark-live-dashboard.html)** · Code: [`apps/rock-benchmark-live-dashboard.html`](apps/rock-benchmark-live-dashboard.html)
+
+### PixelText Image Text Extractor
+[![PixelText Image Text Extractor](screenshots/image-text-extractor.png)](https://ryanjordan11.github.io/production-apps/apps/image-text-extractor.html)
+*Instant in-browser OCR: turn screenshots, scans or photos into editable text*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/image-text-extractor.html)** · Code: [`apps/image-text-extractor.html`](apps/image-text-extractor.html)
+
+### Aero Vector
+[![Aero Vector](screenshots/aero-vector.png)](https://ryanjordan11.github.io/production-apps/apps/aero-vector.html)
+*Lightweight one-hand arcade flight game: steer with mouse or finger, hold FIRE to blast drones*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/aero-vector.html)** · Code: [`apps/aero-vector.html`](apps/aero-vector.html)
 
 ## Live hosted apps
 
