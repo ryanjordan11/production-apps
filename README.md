@@ -1,6 +1,6 @@
 # Production Apps
 
-A collection of 29 production-ready web apps built by Ryan Jordan. Each app is a single HTML file in `apps/`, with a screenshot in `screenshots/`. Click any screenshot to open the live app.
+A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a single HTML file in `apps/`, with a screenshot in `screenshots/`. Click any screenshot to open the live app.
 
 ## Original 8
 
@@ -52,7 +52,7 @@ A collection of 29 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)** · Code: [`apps/pulse-music-streaming.html`](apps/pulse-music-streaming.html)
 
-## 21 more apps
+## 23 more apps
 
 ### 000Labs.xyz
 [![000Labs.xyz — Become Your Own AI Provider](screenshots/000labs-xyz.png)](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz.html)
@@ -144,6 +144,12 @@ A collection of 29 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/orbit.html)** · Code: [`apps/orbit.html`](apps/orbit.html)
 
+### Resend-style developer email
+[![Email for developers](screenshots/resend-style-email.png)](https://ryanjordan11.github.io/production-apps/apps/resend-style-email.html)
+*Email for developers*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/resend-style-email.html)** · Code: [`apps/resend-style-email.html`](apps/resend-style-email.html)
+
 ### Shortly
 [![Shortly — URL Shortener](screenshots/shortly.png)](https://ryanjordan11.github.io/production-apps/apps/shortly.html)
 *URL Shortener*
@@ -179,3 +185,9 @@ A collection of 29 production-ready web apps built by Ryan Jordan. Each app is a
 *Conversion Vans & RVs for Sale*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/vanlife-trader.html)** · Code: [`apps/vanlife-trader.html`](apps/vanlife-trader.html)
+
+### Vibe AI Workspace
+[![Vibe Workspace](screenshots/vibe-workspace.png)](https://ryanjordan11.github.io/production-apps/apps/vibe-workspace.html)
+*Vibe Workspace*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/vibe-workspace.html)** · Code: [`apps/vibe-workspace.html`](apps/vibe-workspace.html)

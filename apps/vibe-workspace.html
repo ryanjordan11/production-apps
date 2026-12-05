@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vibe Workspace</title>
+<style>
+  :root{
+    --bg:#17171b;--sidebar:#18181d;--panel:#202024;--panel2:#242428;--text:#f1f1f3;--muted:#a4a4ab;--dim:#686870;--line:#29292f;--orange:#ff4d19;
+  }
+  *{box-sizing:border-box} html,body{margin:0;height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);font-size:12px}
+  body{overflow:hidden}.app{height:100vh;display:flex;flex-direction:column}.topbar{height:23px;background:#09090b;border-bottom:1px solid #28282d;display:flex;justify-content:flex-end;align-items:center;padding-right:7px}.top-dot{width:4px;height:4px;border-radius:50%;background:#ffae2c;margin-right:7px}.top-icon{color:#eee;font-size:18px;line-height:1;opacity:.8}
+  .main{display:flex;min-height:0;flex:1}.sidebar{width:177px;flex:none;background:#19191e;border-right:1px solid #29292f;padding:8px 10px 11px;display:flex;flex-direction:column}.brand{height:28px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}.brand-mark{width:16px;height:16px;background:var(--orange);border-radius:3px;display:grid;place-items:center;color:#17171b;font-weight:900;font-size:11px;position:relative}.brand-mark:after{content:"";position:absolute;bottom:-3px;left:4px;width:8px;height:4px;background:var(--orange);clip-path:polygon(0 0,100% 0,75% 100%,25% 100%)}.chev{font-size:10px;color:#a9a9ae;margin-left:1px}.top-actions{margin-left:auto;display:flex;gap:13px;color:#97979e;font-size:14px}.modes{display:grid;grid-template-columns:1fr 1fr;background:#121216;border-radius:5px;padding:2px;margin:7px 0 8px}.mode{height:20px;display:grid;place-items:center;color:#85858b;font-size:11px;border-radius:4px}.mode.active{background:#242429;color:#f0f0f1}.nav{display:flex;flex-direction:column;gap:1px}.nav-item{height:25px;border-radius:5px;display:flex;align-items:center;gap:8px;padding:0 6px;color:#b4b4ba}.nav-item:hover,.nav-item.selected{background:#232328;color:#f5f5f5}.nav-icon{width:12px;text-align:center;color:#d6d6da;font-size:14px}.section-label{margin:18px 6px 7px;color:#82828a;font-size:10px}.chat-list{display:flex;flex-direction:column;gap:1px;overflow:hidden}.chat{height:22px;display:flex;align-items:center;padding:0 6px;color:#c7c7cb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;border-radius:4px}.chat:hover{background:#242429}.bottom{margin-top:auto}.upgrade{height:31px;border:1px solid #29292e;background:#141418;border-radius:6px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;margin-bottom:10px;color:#cfcfd3}.upgrade span:first-child{font-size:11px}.upgrade .spark{color:#8f8f96;margin-right:auto;margin-left:3px}.bar{width:22px;height:13px;border-radius:3px;background:linear-gradient(90deg,#ffae12 0 38%,#ff471b 38% 72%,#e42011 72%)}.profile{display:flex;align-items:center;gap:8px;padding:0 5px;color:#e5e5e8}.avatar{width:25px;height:25px;border-radius:50%;border:1px solid #56565f;background:#38383e;display:grid;place-items:center;font-size:10px;color:#d4d4d9}.profile-name{font-size:11px}.workspace{font-size:9px;color:#74747d;margin-top:1px}
+  .content{flex:1;position:relative;min-width:0}.corner{position:absolute;right:17px;top:11px;color:#d7d7da;font-size:16px}.hero{width:528px;position:absolute;top:205px;left:50%;transform:translateX(-50%)}.hero-mark{width:30px;height:30px;background:var(--orange);border-radius:2px;display:grid;place-items:center;color:#17171b;font-size:21px;font-weight:900;margin:0 0 10px 12px;position:relative}.hero-mark:after{content:"";position:absolute;bottom:-5px;left:8px;width:14px;height:7px;background:var(--orange);clip-path:polygon(0 0,100% 0,74% 100%,27% 100%)}h1{font-size:20px;line-height:1.2;font-weight:400;margin:0 0 15px 12px;letter-spacing:-.4px}.notice{height:31px;background:#242429;border:1px solid #2c2c32;border-radius:10px 10px 0 0;display:flex;align-items:center;padding:0 10px 0 13px;color:#c7c7ca}.notice .blue{width:12px;height:12px;border-radius:3px;background:#397cf4;margin-right:9px;display:grid;place-items:center;font-size:7px;color:#10141e}.notice-text{font-size:10px}.connect{margin-left:auto;color:#eee;font-size:10px;margin-right:13px}.close{font-size:17px;color:#ddd;cursor:pointer}.composer{height:39px;background:#242429;border:1px solid #2d2d33;border-top:0;border-radius:0 0 10px 10px;display:flex;align-items:center;padding:0 8px;color:#8f8f97}.plus{font-size:20px;font-weight:200;margin:0 8px 0 3px;color:#d6d6d9}.placeholder{font-size:12px;color:#8c8c94}.slash{color:#bebec4}.right-tools{margin-left:auto;display:flex;align-items:center;gap:12px}.fast{font-size:10px;color:#eee}.mic{font-size:14px;color:#d0d0d4}.send{height:25px;width:25px;border-radius:6px;background:#3a3a40;display:grid;place-items:center;color:#b8b8bd;font-size:17px}.suggestions{margin-top:16px;color:#92929a}.suggestion{height:27px;display:flex;align-items:center;gap:11px;padding-left:13px;font-size:10px}.s-icon{width:12px;text-align:center;color:#aaaab1;font-size:12px}.suggestion:hover{color:#eee}.toast{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#29292f;color:#ddd;border:1px solid #3a3a40;border-radius:7px;padding:8px 13px;display:none}
+  @media(max-width:700px){.sidebar{width:156px}.hero{width:calc(100% - 36px);top:24vh}.top-actions{gap:8px}.chat{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar"><span class="top-dot"></span><span class="top-icon">◌</span></div>
+  <div class="main">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">M</div><span>Vibe</span><span class="chev">⌄</span><div class="top-actions"><span>⌕</span><span>▣</span></div></div>
+      <div class="modes"><div class="mode active">Work</div><div class="mode">Code</div></div>
+      <nav class="nav">
+        <div class="nav-item selected" id="newChat"><span class="nav-icon">＋</span>New Chat</div>
+        <div class="nav-item"><span class="nav-icon">⊞</span>Apps</div>
+        <div class="nav-item"><span class="nav-icon">⁙</span>Context</div>
+        <div class="nav-item"><span class="nav-icon">◷</span>Scheduled</div>
+      </nav>
+      <div class="section-label">Projects</div>
+      <div class="section-label" style="margin-top:0">Chats</div>
+      <div class="chat-list">
+        <div class="chat">Understanding session persis...</div><div class="chat">Exploring Meridian Archive th...</div><div class="chat">Legacy memories migration d...</div><div class="chat">Sidebar context feature update</div><div class="chat">Older</div><div class="chat">AI Memory Benchmarking</div><div class="chat">App development guidance</div><div class="chat">Memory selection in AI conve...</div><div class="chat">Career achievements importa...</div><div class="chat">Favorite foods and preferences</div><div class="chat">New chat</div><div class="chat">Pet and owner details</div><div class="chat">Interaction Modes Comparison</div><div class="chat">Navigating assistance needs</div>
+      </div>
+      <div class="bottom"><div class="upgrade"><span>⇧ Upgrade to Pro</span><span class="spark"></span><span class="bar"></span></div><div class="profile"><div class="avatar">RJ</div><div><div class="profile-name">one</div><div class="workspace">Default Workspace</div></div></div></div>
+    </aside>
+    <main class="content">
+      <div class="corner">◌</div>
+      <section class="hero">
+        <div class="hero-mark">M</div><h1>Evening, Ryan. Here to help.</h1>
+        <div class="notice" id="notice"><span class="blue">◉</span><span class="notice-text">Work mode is better with your apps connected.</span><span class="connect">Connect</span><span class="close" id="close">×</span></div>
+        <div class="composer"><span class="plus">＋</span><span class="placeholder"><span class="slash">Type /</span> for quick access</span><div class="right-tools"><span class="fast">Fast⌄</span><span class="mic">♩</span><span class="send">↑</span></div></div>
+        <div class="suggestions"><div class="suggestion"><span class="s-icon">⌛</span><span>Setup and discover what Vibe can do</span></div><div class="suggestion"><span class="s-icon">◎</span><span>Current state of the AI industry</span></div><div class="suggestion"><span class="s-icon">♆</span><span>Connect your apps for better answers</span></div><div class="suggestion"><span class="s-icon">•••</span><span>Discover more</span></div></div>
+      </section><div class="toast" id="toast">New chat started</div>
+    </main>
+  </div>
+</div>
+<script>
+const close=document.getElementById('close'), notice=document.getElementById('notice');
+close.onclick=()=>notice.style.display='none';
+document.getElementById('newChat').onclick=()=>{document.getElementById('toast').style.display='block';setTimeout(()=>document.getElementById('toast').style.display='none',1400)};
+const composer=document.querySelector('.composer');composer.onclick=()=>{const p=document.querySelector('.placeholder');p.textContent='';const input=document.createElement('input');input.autofocus=true;input.placeholder='Ask anything';input.style.cssText='background:transparent;border:0;outline:0;color:#eee;font:inherit;width:270px';composer.insertBefore(input,composer.children[2]);};
+</script>
+</body>
+</html>

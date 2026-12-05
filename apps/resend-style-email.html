@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email for developers</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --muted: #7d7d7d;
+      --text: #f3f3f0;
+      --line: rgba(255,255,255,.12);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: Arial, Helvetica, sans-serif; }
+    body { overflow-x: hidden; }
+    .page {
+      min-height: 100vh;
+      position: relative;
+      background:
+        radial-gradient(ellipse 42% 28% at 74% 27%, rgba(84,84,84,.22), transparent 68%),
+        radial-gradient(ellipse 55% 22% at 54% 76%, rgba(53,53,53,.20), transparent 68%),
+        #050505;
+    }
+    .page::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 46%; height: 1px;
+      background: linear-gradient(90deg, transparent 2%, rgba(255,255,255,.07) 48%, transparent 96%);
+      transform: rotate(17deg); transform-origin: center; filter: blur(2px); pointer-events: none;
+    }
+    header {
+      height: 70px; padding: 0 7.2vw; display: flex; align-items: center; justify-content: space-between;
+      position: relative; z-index: 5;
+    }
+    .brand { font-size: 16px; font-weight: 800; letter-spacing: -1px; color: #f1f1f1; }
+    .nav { display: flex; align-items: center; gap: 28px; margin-left: 90px; }
+    .nav a, .login { color: #8b8b8b; text-decoration: none; font-size: 11px; white-space: nowrap; }
+    .nav a { display: flex; align-items: center; gap: 7px; }
+    .chevron { width: 5px; height: 5px; border-right: 1px solid #777; border-bottom: 1px solid #777; transform: rotate(45deg) translateY(-2px); }
+    .right { display: flex; align-items: center; gap: 22px; }
+    .start-top { padding: 9px 16px; border-radius: 14px; color: #f0f0f0; background: linear-gradient(#444, #292929); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.15); font-size: 11px; text-decoration: none; }
+    .hero { max-width: 780px; min-height: 530px; margin: 0 auto; position: relative; display: flex; align-items: center; }
+    .copy { position: relative; z-index: 3; margin-left: 0; margin-top: -15px; }
+    h1 { margin: 0 0 16px; width: 390px; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: clamp(54px, 6.2vw, 70px); line-height: .91; letter-spacing: -4px; }
+    .sub { color: #999; font-size: 13px; line-height: 1.45; width: 340px; margin-bottom: 22px; }
+    .actions { display: flex; align-items: center; gap: 20px; }
+    .primary { text-decoration: none; color: white; font-size: 11px; font-weight: 600; padding: 10px 15px; border-radius: 12px; background: linear-gradient(#424242, #252525); border: 1px solid rgba(255,255,255,.13); box-shadow: inset 0 1px rgba(255,255,255,.16); }
+    .setup { text-decoration: none; color: #999; font-size: 11px; display: flex; align-items: center; gap: 7px; }
+    .setup-icon { width: 9px; height: 9px; border: 1px solid #777; border-radius: 2px; position: relative; }
+    .setup-icon::after { content: ""; position: absolute; left: 2px; top: -3px; width: 6px; height: 6px; border-top: 1px solid #777; border-right: 1px solid #777; }
+    .cube-stage { position: absolute; right: -28px; top: 146px; width: 330px; height: 285px; perspective: 900px; filter: drop-shadow(-28px 40px 25px rgba(0,0,0,.75)); }
+    .cube { position: absolute; left: 42px; top: 25px; width: 240px; height: 215px; transform: rotateX(-12deg) rotateY(-18deg) rotateZ(2deg); transform-style: preserve-3d; }
+    .blocks { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; transform: skewY(-1deg); }
+    .block { background: linear-gradient(135deg, #0b0b0b 5%, #252525 45%, #070707 100%); border: 1px solid #292929; box-shadow: inset 2px 2px 4px rgba(255,255,255,.06), inset -5px -6px 9px rgba(0,0,0,.8), 0 5px 8px rgba(0,0,0,.5); border-radius: 2px; }
+    .block.light { background: linear-gradient(135deg, #4f4f4f, #1b1b1b 55%, #080808); }
+    .block.mesh { background: repeating-linear-gradient(90deg, #111 0 2px, #202020 2px 3px), linear-gradient(#333,#090909); }
+    .cube::before { content:""; position:absolute; left: 0; top: -12px; width: 240px; height: 215px; background: linear-gradient(135deg, transparent 15%, rgba(255,255,255,.07), transparent 58%); transform: translateZ(8px); pointer-events:none; }
+    .dot { position: fixed; right: 7px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: #ffad22; z-index: 10; }
+    @media (max-width: 800px) {
+      header { padding: 0 24px; } .nav { display:none; } .right { gap: 12px; }
+      .hero { min-height: 690px; padding: 70px 28px 0; align-items: flex-start; }
+      .copy { margin: 0; } h1 { font-size: 60px; width: 300px; }
+      .cube-stage { opacity: .8; right: -32px; top: 360px; transform: scale(.9); transform-origin: right top; }
+    }
+    @media (max-width: 430px) { .login { display:none; } .hero { padding-left: 24px; } h1 { font-size: 54px; } .sub { width: 290px; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <span class="dot"></span>
+    <header>
+      <a class="brand" href="#">Resend</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#">Features <i class="chevron"></i></a>
+        <a href="#">Company <i class="chevron"></i></a>
+        <a href="#">Enterprise <i class="chevron"></i></a>
+        <a href="#">Help <i class="chevron"></i></a>
+        <a href="#">Docs <i class="chevron"></i></a>
+        <a href="#">AI <i class="chevron"></i></a>
+        <a href="#">Pricing</a>
+      </nav>
+      <div class="right"><a class="login" href="#">Log in</a><a class="start-top" href="#">Get started</a></div>
+    </header>
+    <section class="hero">
+      <div class="copy">
+        <h1>Email for<br>developers</h1>
+        <p class="sub">The best way to reach humans instead of spam folders.<br>Deliver transactional and marketing emails at scale.</p>
+        <div class="actions"><a class="primary" href="#">Get started</a><a class="setup" href="#"><span class="setup-icon"></span>Setup prompt</a></div>
+      </div>
+      <div class="cube-stage" aria-hidden="true"><div class="cube"><div class="blocks">
+        <span class="block"></span><span class="block"></span><span class="block"></span><span class="block"></span>
+        <span class="block"></span><span class="block"></span><span class="block"></span><span class="block light"></span>
+        <span class="block light"></span><span class="block"></span><span class="block"></span><span class="block mesh"></span>
+      </div></div></div>
+    </section>
+  </main>
+</body>
+</html>
