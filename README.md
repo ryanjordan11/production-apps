@@ -52,7 +52,7 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)** · Code: [`apps/pulse-music-streaming.html`](apps/pulse-music-streaming.html)
 
-## 23 more apps
+## 28 more apps
 
 ### 000Labs.xyz
 [![000Labs.xyz — Become Your Own AI Provider](screenshots/000labs-xyz.png)](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz.html)
@@ -191,6 +191,36 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 *Vibe Workspace*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/vibe-workspace.html)** · Code: [`apps/vibe-workspace.html`](apps/vibe-workspace.html)
+
+### Ubiquitous (purple promo)
+[![Ubiquitous (purple promo)](screenshots/ubiquitous-purple.png)](https://ryanjordan11.github.io/production-apps/apps/ubiquitous-purple.html)
+*Ubiquitous AI promotional landing page, purple theme*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/ubiquitous-purple.html)** · Code: [`apps/ubiquitous-purple.html`](apps/ubiquitous-purple.html)
+
+### 000Labs.xyz (v2)
+[![000Labs.xyz (v2)](screenshots/000labs-xyz-v2.png)](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz-v2.html)
+*000Labs.xyz with the hero and API section removed*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz-v2.html)** · Code: [`apps/000labs-xyz-v2.html`](apps/000labs-xyz-v2.html)
+
+### Continuum
+[![Continuum](screenshots/continuum.png)](https://ryanjordan11.github.io/production-apps/apps/continuum.html)
+*The future is continuous*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/continuum.html)** · Code: [`apps/continuum.html`](apps/continuum.html)
+
+### Continuum Workspace
+[![Continuum Workspace](screenshots/continuum-workspace.png)](https://ryanjordan11.github.io/production-apps/apps/continuum-workspace.html)
+*Continuum homepage without the top bar: unlimited panels, one continuous workspace*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/continuum-workspace.html)** · Code: [`apps/continuum-workspace.html`](apps/continuum-workspace.html)
+
+### Gateway
+[![Gateway](screenshots/gateway.png)](https://ryanjordan11.github.io/production-apps/apps/gateway.html)
+*One API for every AI model*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/gateway.html)** · Code: [`apps/gateway.html`](apps/gateway.html)
 
 ## Live hosted apps
 

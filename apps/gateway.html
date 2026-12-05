@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gateway — One API for every AI model</title>
+<meta name="description" content="Gateway is the AI gateway that routes your LLM requests across providers with one API, one key, automatic failover, usage analytics, and cost controls.">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #141820;
+    --panel-2: #1b2029;
+    --border: #262c38;
+    --text: #e8ecf3;
+    --muted: #9aa4b5;
+    --accent: #7c5cff;
+    --accent-2: #22d3ee;
+    --good: #34d399;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(10px);
+    background: rgba(11, 13, 18, 0.75);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+  .logo span { color: var(--accent-2); }
+  .nav-links { display: flex; gap: 28px; color: var(--muted); font-size: 15px; }
+  .nav-links a:hover { color: var(--text); }
+  .btn {
+    display: inline-block; padding: 12px 22px; border-radius: 10px;
+    font-weight: 600; font-size: 15px; transition: transform .15s, box-shadow .15s, background .15s;
+    border: 1px solid transparent; cursor: pointer;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #5b8cff);
+    color: #fff; box-shadow: 0 8px 30px rgba(124, 92, 255, 0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 36px rgba(124, 92, 255, 0.45); }
+  .btn-ghost { border-color: var(--border); color: var(--text); background: transparent; }
+  .btn-ghost:hover { background: var(--panel); }
+  .btn-sm { padding: 9px 16px; font-size: 14px; }
+
+  /* Hero */
+  .hero { padding: 110px 0 80px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 900px; height: 900px;
+    background: radial-gradient(circle, rgba(124,92,255,0.25), transparent 60%);
+    pointer-events: none;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px;
+    font-size: 13px; color: var(--muted); background: var(--panel);
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); }
+  h1 {
+    font-size: clamp(40px, 6vw, 72px); line-height: 1.05; letter-spacing: -0.035em;
+    font-weight: 800; margin: 26px auto 22px; max-width: 900px;
+  }
+  .gradient-text {
+    background: linear-gradient(120deg, #fff 10%, var(--accent-2) 60%, var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lead { font-size: 20px; color: var(--muted); max-width: 680px; margin: 0 auto 36px; }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .fine { margin-top: 18px; color: var(--muted); font-size: 14px; }
+
+  /* Code window */
+  .code-wrap { max-width: 760px; margin: 70px auto 0; text-align: left; }
+  .window {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  .window-bar { display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--panel-2); }
+  .window-bar i { width: 12px; height: 12px; border-radius: 50%; background: #3a4150; display: block; }
+  .window pre {
+    padding: 22px 24px; overflow-x: auto; font-size: 14.5px; line-height: 1.7;
+    font-family: "SF Mono", Menlo, Consolas, monospace; color: #cbd5e1;
+  }
+  .k { color: #c4b5fd; } .s { color: #86efac; } .c { color: #64748b; } .f { color: #67e8f9; }
+
+  /* Logos strip */
+  .strip { padding: 40px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .strip p { text-align: center; color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 22px; }
+  .providers { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 36px; color: #6b7487; font-weight: 600; font-size: 17px; }
+
+  /* Sections */
+  section { padding: 100px 0; }
+  .section-head { text-align: center; max-width: 720px; margin: 0 auto 60px; }
+  .kicker { color: var(--accent-2); font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  h2 { font-size: clamp(30px, 4vw, 46px); letter-spacing: -0.03em; line-height: 1.15; margin: 14px 0 16px; font-weight: 800; }
+  .sub { color: var(--muted); font-size: 18px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 30px; transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: #3b4357; transform: translateY(-3px); }
+  .icon {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, rgba(124,92,255,.25), rgba(34,211,238,.18));
+    font-size: 22px; margin-bottom: 18px;
+  }
+  .card h3 { font-size: 19px; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .card p { color: var(--muted); font-size: 15.5px; }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+  .step { position: relative; padding: 30px; border-left: 2px solid var(--border); }
+  .step::before {
+    counter-increment: step; content: "0" counter(step);
+    display: block; font-family: "SF Mono", Menlo, monospace; color: var(--accent-2);
+    font-size: 14px; margin-bottom: 12px;
+  }
+  .step h3 { font-size: 20px; margin-bottom: 8px; }
+  .step p { color: var(--muted); }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center; }
+  .stat { padding: 34px 20px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+  .stat b { display: block; font-size: 44px; letter-spacing: -0.03em; font-weight: 800; }
+  .stat span { color: var(--muted); font-size: 15px; }
+
+  /* Pricing */
+  .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+  .plan { display: flex; flex-direction: column; }
+  .plan.featured {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 20px 60px rgba(124,92,255,.2);
+    position: relative;
+  }
+  .badge {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+    padding: 5px 12px; border-radius: 999px; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .plan h3 { font-size: 20px; }
+  .price { font-size: 46px; font-weight: 800; letter-spacing: -0.03em; margin: 14px 0 4px; }
+  .price small { font-size: 16px; color: var(--muted); font-weight: 500; }
+  .plan .desc { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  .plan ul { list-style: none; margin-bottom: 28px; flex: 1; }
+  .plan li { padding: 9px 0; border-top: 1px solid var(--border); font-size: 15px; color: #cfd6e2; }
+  .plan li::before { content: "✓  "; color: var(--good); font-weight: 700; }
+  .plan .btn { text-align: center; }
+
+  /* Testimonials */
+  .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .quote p { color: #cfd6e2; font-size: 16px; margin-bottom: 20px; }
+  .quote .who { font-size: 14px; color: var(--muted); }
+  .quote .who b { color: var(--text); display: block; font-size: 15px; }
+
+  /* FAQ */
+  .faq { max-width: 780px; margin: 0 auto; }
+  details { border-bottom: 1px solid var(--border); padding: 22px 0; }
+  summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; display: flex; justify-content: space-between; }
+  summary::after { content: "+"; color: var(--muted); font-size: 22px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--muted); margin-top: 12px; }
+
+  /* Final CTA */
+  .final {
+    text-align: center; padding: 100px 24px;
+    background: radial-gradient(ellipse at center, rgba(124,92,255,.22), transparent 70%);
+    border-top: 1px solid var(--border);
+  }
+  .final h2 { max-width: 760px; margin: 0 auto 18px; }
+
+  footer { border-top: 1px solid var(--border); padding: 40px 0; color: var(--muted); font-size: 14px; }
+  footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .grid-3, .steps, .pricing, .quotes { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .hero { padding-top: 70px; }
+    section { padding: 70px 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a href="#" class="logo">Gate<span>way</span></a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <a href="#" class="btn btn-ghost btn-sm">Sign in</a>
+      <a href="#pricing" class="btn btn-primary btn-sm">Get started</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="eyebrow"><span class="dot"></span> Now routing GPT, Claude, Gemini and open-source models</span>
+    <h1>One API for <span class="gradient-text">every AI model.</span></h1>
+    <p class="lead">Gateway sits between your app and the world's LLM providers. Switch models with a single line, fail over automatically when a provider goes down, and see exactly what every request costs.</p>
+    <div class="cta-row">
+      <a href="#pricing" class="btn btn-primary">Start free: no credit card</a>
+      <a href="#how" class="btn btn-ghost">See how it works</a>
+    </div>
+    <p class="fine">Drop-in compatible with the OpenAI SDK. Change one base URL and you're live.</p>
+
+    <div class="code-wrap">
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i></div>
+<pre><span class="c"># Before: locked to one provider</span>
+<span class="f">client</span> = OpenAI(api_key=<span class="s">"sk-..."</span>)
+
+<span class="c"># After: one gateway, every model</span>
+<span class="f">client</span> = OpenAI(
+    base_url=<span class="s">"https://api.gateway.example/v1"</span>,
+    api_key=<span class="s">"gw-..."</span>,
+)
+
+<span class="f">response</span> = client.chat.completions.create(
+    model=<span class="s">"claude-sonnet"</span>,   <span class="c"># or "gpt-4o", "gemini-pro", "llama-3"</span>
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Hello"</span>}],
+)</pre>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="container">
+    <p>Works with the tools you already use</p>
+    <div class="providers">
+      <span>OpenAI</span><span>Anthropic</span><span>Google</span><span>Meta</span><span>Mistral</span><span>Cohere</span><span>LangChain</span><span>Vercel AI SDK</span>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Features</div>
+      <h2>Everything between your code and the model.</h2>
+      <p class="sub">Stop writing provider-specific glue. Gateway handles routing, reliability, cost, and security so your team can ship.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="icon">🔀</div>
+        <h3>Multi-provider routing</h3>
+        <p>Call any major model through one endpoint and one key. Swap models by changing a string, not your architecture.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🛟</div>
+        <h3>Automatic failover</h3>
+        <p>If a provider rate-limits or times out, requests retry on a fallback model in milliseconds. Your users never see the outage.</p>
+      </div>
+      <div class="card">
+        <div class="icon">💸</div>
+        <h3>Cost controls</h3>
+        <p>Set budgets per team, project, or API key. Get alerts before overspend, and cap spend hard when you need to.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📊</div>
+        <h3>Observability</h3>
+        <p>Latency, token usage, error rates, and cost per request, per model, in one dashboard. Export logs to your stack.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🛡️</div>
+        <h3>Security & guardrails</h3>
+        <p>Redact PII before it leaves your network, block prompt-injection patterns, and keep an audit trail for every call.</p>
+      </div>
+      <div class="card">
+        <div class="icon">⚡</div>
+        <h3>Caching & rate limits</h3>
+        <p>Semantic caching cuts repeat-query costs. Per-key rate limits keep one runaway script from draining your quota.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:20px;">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">How it works</div>
+      <h2>Live in an afternoon.</h2>
+      <p class="sub">No infrastructure to host. No SDK rewrite. Just point your app at Gateway.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3>Point your app at Gateway</h3>
+        <p>Replace your provider base URL with ours and use a Gateway key. Existing OpenAI-compatible code works unchanged.</p>
+      </div>
+      <div class="step">
+        <h3>Choose your models and rules</h3>
+        <p>Pick a primary model, define fallbacks, and set budgets and guardrails from the dashboard, no redeploy needed.</p>
+      </div>
+      <div class="step">
+        <h3>Ship and watch the numbers</h3>
+        <p>Every request is traced. See which model is fastest, cheapest, or most reliable for each of your use cases.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px;">
+  <div class="container">
+    <div class="stats">
+      <div class="stat"><b>99.99%</b><span>Gateway uptime target</span></div>
+      <div class="stat"><b>&lt;15 ms</b><span>Added routing overhead</span></div>
+      <div class="stat"><b>30+</b><span>Models across providers</span></div>
+      <div class="stat"><b>up to 40%</b><span>Typical savings with smart routing</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Pricing</div>
+      <h2>Pay for what you route.</h2>
+      <p class="sub">Start free and scale as your traffic grows. Model usage is billed at provider cost with no markup on tokens.</p>
+    </div>
+    <div class="pricing">
+      <div class="card plan">
+        <h3>Starter</h3>
+        <p class="desc">For side projects and prototypes.</p>
+        <div class="price">$0<small> / month</small></div>
+        <ul>
+          <li>100k requests / month</li>
+          <li>Access to all models</li>
+          <li>Basic analytics</li>
+          <li>Community support</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Start free</a>
+      </div>
+      <div class="card plan featured">
+        <span class="badge">Most popular</span>
+        <h3>Growth</h3>
+        <p class="desc">For teams shipping AI features to production.</p>
+        <div class="price">$99<small> / month</small></div>
+        <ul>
+          <li>5M requests / month</li>
+          <li>Automatic failover and load balancing</li>
+          <li>Budgets and per-key rate limits</li>
+          <li>Semantic caching</li>
+          <li>Email support, 1-day response</li>
+        </ul>
+        <a href="#" class="btn btn-primary">Start 14-day trial</a>
+      </div>
+      <div class="card plan">
+        <h3>Enterprise</h3>
+        <p class="desc">For organizations with compliance and scale needs.</p>
+        <div class="price">Custom</div>
+        <ul>
+          <li>Unlimited requests</li>
+          <li>VPC or private deployment</li>
+          <li>PII redaction and audit logs</li>
+          <li>SSO and SCIM</li>
+          <li>Dedicated success manager & SLA</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Talk to sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px;">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Customers</div>
+      <h2>Teams that stopped babysitting providers.</h2>
+    </div>
+    <div class="quotes">
+      <div class="card quote">
+        <p>“We went from three SDKs to one endpoint in a single afternoon. Failover alone paid for the platform in the first month.”</p>
+        <div class="who"><b>Priya Raman</b>Head of Engineering, Northwind</div>
+      </div>
+      <div class="card quote">
+        <p>“The cost dashboard finally told us which feature was burning budget. We cut our LLM spend by a third without touching quality.”</p>
+        <div class="who"><b>Marco Lindqvist</b>CTO, Pluto Health</div>
+      </div>
+      <div class="card quote">
+        <p>“Our security team signed off in a week because PII redaction and audit logs were already built in.”</p>
+        <div class="who"><b>Dana Okafor</b>VP Platform, Brightline</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:20px;">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">FAQ</div>
+      <h2>Questions, answered.</h2>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>Do I need to change my code?</summary>
+        <p>Usually just one line: the base URL. Gateway is compatible with the OpenAI SDK and works with Anthropic, Google, LangChain, and the Vercel AI SDK through the same endpoint.</p>
+      </details>
+      <details>
+        <summary>Do you mark up token prices?</summary>
+        <p>No. Model usage is billed at the provider's list price. You pay a flat platform fee based on your plan, and nothing per token.</p>
+      </details>
+      <details>
+        <summary>What happens if a provider goes down?</summary>
+        <p>You define a fallback chain. If the primary model errors or times out, Gateway retries on the next model in your chain automatically, and logs the failover.</p>
+      </details>
+      <details>
+        <summary>Is my data used to train models?</summary>
+        <p>No. Gateway does not train on your prompts or completions. You can enable zero-retention mode so payloads are never stored.</p>
+      </details>
+      <details>
+        <summary>Can I self-host?</summary>
+        <p>Yes, on Enterprise plans we offer deployment inside your own VPC so traffic never leaves your cloud account.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="container">
+    <h2>Stop juggling API keys. Start shipping.</h2>
+    <p class="sub" style="margin-bottom:34px;">Create your first gateway in under five minutes. Free to start, no credit card required.</p>
+    <div class="cta-row">
+      <a href="#pricing" class="btn btn-primary">Get started free</a>
+      <a href="#" class="btn btn-ghost">Book a demo</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <span>© 2026 Gateway, Inc. All rights reserved.</span>
+    <span>Status · Docs · Security · Privacy · Terms</span>
+  </div>
+</footer>
+
+</body>
+</html>
