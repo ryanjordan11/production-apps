@@ -1,53 +1,163 @@
 # Production Apps
 
-A collection of production-ready web apps built by Ryan Jordan. Each app is a single HTML file in `apps/`, with a screenshot in `screenshots/`. Click any screenshot to open the live app.
+A collection of 26 production-ready web apps built by Ryan Jordan. Each app is a single HTML file in `apps/`, with a screenshot in `screenshots/`. Click any screenshot to open the live app.
 
-## Apps
+## Original 8
 
-### PulsePass, fitness class booking
-[![PulsePass, fitness class booking](screenshots/pulsepass-fitness-booking.png)](https://ryanjordan11.github.io/production-apps/apps/pulsepass-fitness-booking.html)
-*Book yoga, boxing, spin and more across 120+ studios in your city.*
+### PulsePass
+[![PulsePass — Fitness Booking Platform](screenshots/pulsepass-fitness-booking.png)](https://ryanjordan11.github.io/production-apps/apps/pulsepass-fitness-booking.html)
+*Fitness Booking Platform*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/pulsepass-fitness-booking.html)** · Code: [`apps/pulsepass-fitness-booking.html`](apps/pulsepass-fitness-booking.html)
 
-### Marketly, online marketplace
-[![Marketly, online marketplace](screenshots/marketly-marketplace.png)](https://ryanjordan11.github.io/production-apps/apps/marketly-marketplace.html)
-*An eBay-style marketplace for buying and selling, with categories, listings and checkout.*
+### Marketly
+[![Marketly — Marketplace](screenshots/marketly-marketplace.png)](https://ryanjordan11.github.io/production-apps/apps/marketly-marketplace.html)
+*Marketplace*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/marketly-marketplace.html)** · Code: [`apps/marketly-marketplace.html`](apps/marketly-marketplace.html)
 
-### StreamFlix, movie streaming
-[![StreamFlix, movie streaming](screenshots/streamflix-movie-streaming.png)](https://ryanjordan11.github.io/production-apps/apps/streamflix-movie-streaming.html)
-*A Netflix-style movie streaming site with Basic, Standard and Premium plans.*
+### StreamFlix
+[![StreamFlix — Watch without limits](screenshots/streamflix-movie-streaming.png)](https://ryanjordan11.github.io/production-apps/apps/streamflix-movie-streaming.html)
+*Watch without limits*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/streamflix-movie-streaming.html)** · Code: [`apps/streamflix-movie-streaming.html`](apps/streamflix-movie-streaming.html)
 
-### DashDish, food delivery
-[![DashDish, food delivery](screenshots/dashdish-food-delivery.png)](https://ryanjordan11.github.io/production-apps/apps/dashdish-food-delivery.html)
-*Order from local restaurants and track delivery step by step.*
+### DashDish
+[![DashDish — Food Delivery](screenshots/dashdish-food-delivery.png)](https://ryanjordan11.github.io/production-apps/apps/dashdish-food-delivery.html)
+*Food Delivery*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/dashdish-food-delivery.html)** · Code: [`apps/dashdish-food-delivery.html`](apps/dashdish-food-delivery.html)
 
-### Haven, real estate listings
-[![Haven, real estate listings](screenshots/haven-real-estate.png)](https://ryanjordan11.github.io/production-apps/apps/haven-real-estate.html)
-*Search homes to buy, rent or sell, with saved homes and agent listings.*
+### Haven
+[![Haven — Find a place you'll love](screenshots/haven-real-estate.png)](https://ryanjordan11.github.io/production-apps/apps/haven-real-estate.html)
+*Find a place you'll love*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/haven-real-estate.html)** · Code: [`apps/haven-real-estate.html`](apps/haven-real-estate.html)
 
-### Havenly, real estate listings
-[![Havenly, real estate listings](screenshots/havenly-real-estate.png)](https://ryanjordan11.github.io/production-apps/apps/havenly-real-estate.html)
-*Search homes, featured neighborhoods and local agents.*
+### Havenly
+[![Havenly — Real estate, made human](screenshots/havenly-real-estate.png)](https://ryanjordan11.github.io/production-apps/apps/havenly-real-estate.html)
+*Real estate, made human*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/havenly-real-estate.html)** · Code: [`apps/havenly-real-estate.html`](apps/havenly-real-estate.html)
 
-### Staywise, hotel booking
-[![Staywise, hotel booking](screenshots/staywise-hotel-booking.png)](https://ryanjordan11.github.io/production-apps/apps/staywise-hotel-booking.html)
-*Search verified properties, compare prices and book stays.*
+### Staywise
+[![Staywise — Hotel Booking](screenshots/staywise-hotel-booking.png)](https://ryanjordan11.github.io/production-apps/apps/staywise-hotel-booking.html)
+*Hotel Booking*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/staywise-hotel-booking.html)** · Code: [`apps/staywise-hotel-booking.html`](apps/staywise-hotel-booking.html)
 
-### Pulse, music streaming dashboard
-[![Pulse, music streaming dashboard](screenshots/pulse-music-streaming.png)](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)
-*A Spotify-style music dashboard with daily mixes, library, listening stats and artist uploads.*
+### Pulse
+[![Pulse — Music streaming dashboard](screenshots/pulse-music-streaming.png)](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)
+*Music streaming dashboard*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)** · Code: [`apps/pulse-music-streaming.html`](apps/pulse-music-streaming.html)
+
+## 18 more apps
+
+### 000Labs.xyz
+[![000Labs.xyz — Become Your Own AI Provider](screenshots/000labs-xyz.png)](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz.html)
+*Become Your Own AI Provider*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz.html)** · Code: [`apps/000labs-xyz.html`](apps/000labs-xyz.html)
+
+### 000Labs
+[![000Labs — Own Your AI Provider](screenshots/000labs.png)](https://ryanjordan11.github.io/production-apps/apps/000labs.html)
+*Own Your AI Provider*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/000labs.html)** · Code: [`apps/000labs.html`](apps/000labs.html)
+
+### AI Gateway
+[![AI Gateway — Compare Landing Pages](screenshots/ai-gateway.png)](https://ryanjordan11.github.io/production-apps/apps/ai-gateway.html)
+*Compare Landing Pages*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/ai-gateway.html)** · Code: [`apps/ai-gateway.html`](apps/ai-gateway.html)
+
+### Ara
+[![Ara | Open-source AI Bot](screenshots/ara-open-source-ai-bot.png)](https://ryanjordan11.github.io/production-apps/apps/ara-open-source-ai-bot.html)
+*Open-source AI Bot*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/ara-open-source-ai-bot.html)** · Code: [`apps/ara-open-source-ai-bot.html`](apps/ara-open-source-ai-bot.html)
+
+### Ara
+[![Ara — AI teammates that get work done](screenshots/ara.png)](https://ryanjordan11.github.io/production-apps/apps/ara.html)
+*AI teammates that get work done*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/ara.html)** · Code: [`apps/ara.html`](apps/ara.html)
+
+### Bare Metal
+[![Bare Metal — Complete Product Prototype](screenshots/bare-metal.png)](https://ryanjordan11.github.io/production-apps/apps/bare-metal.html)
+*Complete Product Prototype*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/bare-metal.html)** · Code: [`apps/bare-metal.html`](apps/bare-metal.html)
+
+### Caravan
+[![Caravan — Stay outside, beautifully](screenshots/caravan.png)](https://ryanjordan11.github.io/production-apps/apps/caravan.html)
+*Stay outside, beautifully*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/caravan.html)** · Code: [`apps/caravan.html`](apps/caravan.html)
+
+### Easy Pixel Plumber Adventure
+[![Easy Pixel Plumber Adventure](screenshots/easy-pixel-plumber-adventure.png)](https://ryanjordan11.github.io/production-apps/apps/easy-pixel-plumber-adventure.html)
+*Easy Pixel Plumber Adventure*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/easy-pixel-plumber-adventure.html)** · Code: [`apps/easy-pixel-plumber-adventure.html`](apps/easy-pixel-plumber-adventure.html)
+
+### EMBER & SALT
+[![EMBER & SALT — Modern Dining](screenshots/ember-and-salt.png)](https://ryanjordan11.github.io/production-apps/apps/ember-and-salt.html)
+*Modern Dining*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/ember-and-salt.html)** · Code: [`apps/ember-and-salt.html`](apps/ember-and-salt.html)
+
+### FocusFlow Task Dashboard
+[![FocusFlow Task Dashboard](screenshots/focusflow-task-dashboard.png)](https://ryanjordan11.github.io/production-apps/apps/focusflow-task-dashboard.html)
+*FocusFlow Task Dashboard*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/focusflow-task-dashboard.html)** · Code: [`apps/focusflow-task-dashboard.html`](apps/focusflow-task-dashboard.html)
+
+### Hello Hero
+[![Hello Hero](screenshots/hello-hero.png)](https://ryanjordan11.github.io/production-apps/apps/hello-hero.html)
+*Hello Hero*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/hello-hero.html)** · Code: [`apps/hello-hero.html`](apps/hello-hero.html)
+
+### Neon Grid Interceptor
+[![Neon Grid Interceptor](screenshots/neon-grid-interceptor.png)](https://ryanjordan11.github.io/production-apps/apps/neon-grid-interceptor.html)
+*Neon Grid Interceptor*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/neon-grid-interceptor.html)** · Code: [`apps/neon-grid-interceptor.html`](apps/neon-grid-interceptor.html)
+
+### Orbit
+[![Orbit — Semantic RAG Chatbot](screenshots/orbit.png)](https://ryanjordan11.github.io/production-apps/apps/orbit.html)
+*Semantic RAG Chatbot*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/orbit.html)** · Code: [`apps/orbit.html`](apps/orbit.html)
+
+### Shortly
+[![Shortly — URL Shortener](screenshots/shortly.png)](https://ryanjordan11.github.io/production-apps/apps/shortly.html)
+*URL Shortener*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/shortly.html)** · Code: [`apps/shortly.html`](apps/shortly.html)
+
+### Sky Rush Arcade
+[![Sky Rush Arcade](screenshots/sky-rush-arcade.png)](https://ryanjordan11.github.io/production-apps/apps/sky-rush-arcade.html)
+*Sky Rush Arcade*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/sky-rush-arcade.html)** · Code: [`apps/sky-rush-arcade.html`](apps/sky-rush-arcade.html)
+
+### Streamly
+[![Streamly — Video App](screenshots/streamly.png)](https://ryanjordan11.github.io/production-apps/apps/streamly.html)
+*Video App*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/streamly.html)** · Code: [`apps/streamly.html`](apps/streamly.html)
+
+### Ubiquitous
+[![Ubiquitous — AI you can control](screenshots/ubiquitous.png)](https://ryanjordan11.github.io/production-apps/apps/ubiquitous.html)
+*AI you can control*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/ubiquitous.html)** · Code: [`apps/ubiquitous.html`](apps/ubiquitous.html)
+
+### Vanlife Trader
+[![Vanlife Trader — Conversion Vans & RVs for Sale](screenshots/vanlife-trader.png)](https://ryanjordan11.github.io/production-apps/apps/vanlife-trader.html)
+*Conversion Vans & RVs for Sale*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/vanlife-trader.html)** · Code: [`apps/vanlife-trader.html`](apps/vanlife-trader.html)

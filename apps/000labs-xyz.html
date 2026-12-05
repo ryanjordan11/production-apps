@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="We build and hand you a complete AI-provider business under your own brand." />
+  <title>000Labs.xyz — Become Your Own AI Provider</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { paper:'#f4f1ea', ink:'#0d0d0c', moss:'#1f3a2e', lime:'#c6f432', clay:'#e8a87c', sky:'#9ad0ec' },
+        fontFamily: { display:['"Space Grotesk"','ui-sans-serif','system-ui'], body:['Inter','ui-sans-serif','system-ui'], mono:['"JetBrains Mono"','ui-monospace','monospace'] }
+      }}
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    body { background:#f4f1ea; color:#0d0d0c; font-family:Inter, ui-sans-serif, system-ui; }
+    .display { font-family:"Space Grotesk", ui-sans-serif, system-ui; letter-spacing:-.03em; }
+    .zero { font-family:"Space Grotesk"; font-weight:700; letter-spacing:-.06em; }
+    .grain::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.06; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); z-index:0; }
+    .rule { border-top:1.5px solid #0d0d0c; }
+    .btn-primary { background:#0d0d0c; color:#c6f432; transition:transform .15s, box-shadow .15s; }
+    .btn-primary:hover { transform:translate(-3px,-3px); box-shadow:5px 5px 0 #c6f432; }
+    .btn-ghost { border:1.5px solid #0d0d0c; transition:background .2s; }
+    .btn-ghost:hover { background:#0d0d0c; color:#f4f1ea; }
+    .card { background:#fbfaf6; border:1.5px solid #0d0d0c; box-shadow:6px 6px 0 #0d0d0c; transition:transform .2s, box-shadow .2s; }
+    .card:hover { transform:translate(-2px,-2px); box-shadow:8px 8px 0 #0d0d0c; }
+    .chip { border:1.5px solid #0d0d0c; border-radius:999px; padding:.35rem .9rem; font-size:.85rem; font-weight:500; background:#fbfaf6; }
+    .ticker { animation:tick 30s linear infinite; }
+    @keyframes tick { to { transform:translateX(-50%) } }
+    .stamp { transform:rotate(-6deg); }
+    .highlight { background:linear-gradient(transparent 58%, #c6f432 58%, #c6f432 92%, transparent 92%); }
+    details summary::-webkit-details-marker { display:none; }
+    details[open] .plus { transform:rotate(45deg); }
+    .plus { transition:transform .2s; display:inline-block; }
+  </style>
+</head>
+<body class="grain antialiased">
+
+  <!-- NAV -->
+  <header class="relative z-10 border-b-[1.5px] border-ink bg-paper/90 backdrop-blur sticky top-0">
+    <nav class="max-w-7xl mx-auto px-5 lg:px-10 h-18 py-4 flex items-center justify-between">
+      <a href="#top" class="display text-2xl font-bold flex items-center gap-2">
+        <span class="zero bg-ink text-lime px-2 py-0.5 rounded-md">000</span><span>Labs<span class="text-moss">.xyz</span></span>
+      </a>
+      <div class="hidden md:flex gap-8 text-sm font-medium">
+        <a href="#what" class="hover:underline underline-offset-4">What you get</a>
+        <a href="#models" class="hover:underline underline-offset-4">Models</a>
+        <a href="#api" class="hover:underline underline-offset-4">API</a>
+        <a href="#pricing" class="hover:underline underline-offset-4">Pricing</a>
+        <a href="#faq" class="hover:underline underline-offset-4">FAQ</a>
+      </div>
+      <a href="#pricing" class="btn-primary px-5 py-2.5 text-sm font-semibold rounded-full">Launch my provider →</a>
+    </nav>
+  </header>
+
+  <main id="top" class="relative z-10">
+
+    <!-- HERO -->
+    <section class="max-w-7xl mx-auto px-5 lg:px-10 pt-16 lg:pt-24 pb-20 grid lg:grid-cols-12 gap-12 items-end">
+      <div class="lg:col-span-8">
+        <p class="mono text-xs uppercase tracking-[.2em] inline-flex items-center gap-2 border-[1.5px] border-ink rounded-full px-3 py-1.5 bg-lime">
+          <span class="w-2 h-2 rounded-full bg-ink"></span> AI-provider business, done for you
+        </p>
+        <h1 class="display mt-8 text-6xl sm:text-7xl lg:text-8xl font-bold leading-[.92]">
+          Become your own <span class="highlight">AI provider.</span>
+        </h1>
+        <p class="mt-8 text-xl max-w-2xl leading-relaxed">We build and hand you a complete AI-provider business under your own brand.</p>
+        <p class="mt-4 text-lg max-w-2xl text-ink/75 leading-relaxed">Your own website, AI chat, API, model catalog, agents, playground, documentation, payments, customers, and admin dashboard—all set up for you.</p>
+        <div class="mt-10 flex flex-col sm:flex-row gap-4">
+          <a href="#pricing" class="btn-primary px-8 py-4 rounded-full font-semibold text-center">Get Your AI Provider for $59</a>
+          <a href="#what" class="btn-ghost px-8 py-4 rounded-full font-semibold text-center">See What You Get</a>
+        </div>
+        <p class="mono text-sm mt-6 text-ink/70">$59 to launch · First month included · Then $9/month</p>
+      </div>
+      <aside class="lg:col-span-4">
+        <div class="card p-7 stamp">
+          <p class="mono text-xs uppercase tracking-widest text-moss">Launch package</p>
+          <ul class="mt-5 space-y-3 text-sm font-medium">
+            <li class="flex gap-3"><span>✓</span> Branded website &amp; domain</li>
+            <li class="flex gap-3"><span>✓</span> AI chat &amp; agents</li>
+            <li class="flex gap-3"><span>✓</span> OpenAI-compatible API</li>
+            <li class="flex gap-3"><span>✓</span> Playground &amp; docs</li>
+            <li class="flex gap-3"><span>✓</span> Payments &amp; credits</li>
+            <li class="flex gap-3"><span>✓</span> Provider dashboard</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TICKER -->
+    <div class="bg-ink text-paper py-4 overflow-hidden border-y-[1.5px] border-ink">
+      <div class="ticker flex gap-12 w-max mono text-sm uppercase tracking-widest">
+        <span>Text &amp; Chat ✺ Coding ✺ Reasoning ✺ Image ✺ Video ✺ Audio &amp; Speech ✺ Embeddings ✺ OCR ✺ Developer Tools ✺</span>
+        <span>Text &amp; Chat ✺ Coding ✺ Reasoning ✺ Image ✺ Video ✺ Audio &amp; Speech ✺ Embeddings ✺ OCR ✺ Developer Tools ✺</span>
+      </div>
+    </div>
+
+    <!-- PROBLEM -->
+    <section class="max-w-7xl mx-auto px-5 lg:px-10 py-24 grid lg:grid-cols-12 gap-10">
+      <p class="mono text-xs uppercase tracking-widest lg:col-span-3 text-moss">01 — The problem</p>
+      <div class="lg:col-span-9">
+        <h2 class="display text-4xl sm:text-6xl font-bold leading-tight">Why pay every AI company separately?</h2>
+        <p class="mt-8 text-xl leading-relaxed max-w-3xl">Most people and businesses end up paying one company for coding, another for chat, another for image generation, another for video, and another for API access.</p>
+        <p class="mt-5 text-lg text-ink/75 leading-relaxed max-w-3xl">The costs add up quickly. The tools are disconnected. And building your own AI platform usually requires developers, integrations, billing systems, authentication, and complicated infrastructure.</p>
+        <p class="mt-5 text-lg text-ink/75 leading-relaxed max-w-3xl">Most regular people will never clone an app from GitHub and configure everything themselves.</p>
+      </div>
+    </section>
+
+    <!-- SOLUTION -->
+    <section class="bg-moss text-paper py-24">
+      <div class="max-w-7xl mx-auto px-5 lg:px-10 grid lg:grid-cols-12 gap-10">
+        <p class="mono text-xs uppercase tracking-widest lg:col-span-3 text-lime">02 — The solution</p>
+        <div class="lg:col-span-9">
+          <h2 class="display text-4xl sm:text-6xl font-bold leading-tight">We build the AI provider <span class="text-lime">for you.</span></h2>
+          <p class="mt-8 text-xl max-w-3xl leading-relaxed">You do not receive a confusing developer toolkit. We configure the system, connect the model providers, apply your branding, set up your domain, prepare the customer platform, and hand you a finished AI-provider business.</p>
+          <p class="mt-5 text-lg opacity-75 max-w-3xl leading-relaxed">You operate under your own brand while the technical setup is handled for you.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT YOU GET -->
+    <section id="what" class="max-w-7xl mx-auto px-5 lg:px-10 py-24">
+      <div class="max-w-3xl">
+        <p class="mono text-xs uppercase tracking-widest text-moss">03 — What you get</p>
+        <h2 class="display mt-4 text-4xl sm:text-6xl font-bold leading-tight">Everything you need to run <span class="highlight">your own AI provider.</span></h2>
+      </div>
+      <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="card p-7"><h3 class="display text-2xl font-bold">Your brand</h3><p class="mt-3 text-ink/75">Branded marketing website, your own domain and base URL, customer sign-up and login, and terms, privacy, and support pages.</p></div>
+        <div class="card p-7"><h3 class="display text-2xl font-bold">Your AI chat</h3><p class="mt-3 text-ink/75">A branded chat interface with access to hundreds of AI models, including free options.</p></div>
+        <div class="card p-7"><h3 class="display text-2xl font-bold">API access</h3><p class="mt-3 text-ink/75">API keys and OpenAI-compatible API access, plus documentation, quickstart guides, and an API playground.</p></div>
+        <div class="card p-7"><h3 class="display text-2xl font-bold">Model directory</h3><p class="mt-3 text-ink/75">Text, image, video, audio, speech, and developer models, with pricing and model details.</p></div>
+        <div class="card p-7"><h3 class="display text-2xl font-bold">Agents</h3><p class="mt-3 text-ink/75">Simple agents for focused tasks, built to be usable by regular users, not only developers.</p></div>
+        <div class="card p-7"><h3 class="display text-2xl font-bold">Credits &amp; customers</h3><p class="mt-3 text-ink/75">A payment and credits area, customer management, usage logs, analytics, and admin tools.</p></div>
+      </div>
+      <p class="mt-10 mono text-sm">Technical setup completed for you.</p>
+    </section>
+
+    <!-- FINISHED NOT DIY -->
+    <section class="border-y-[1.5px] border-ink bg-[#ebe6da]">
+      <div class="max-w-7xl mx-auto px-5 lg:px-10 py-24 grid lg:grid-cols-12 gap-10">
+        <p class="mono text-xs uppercase tracking-widest lg:col-span-3 text-moss">04 — Finished, not DIY</p>
+        <div class="lg:col-span-9">
+          <h2 class="display text-4xl sm:text-6xl font-bold leading-tight">You receive a business—<br/>not a box of instructions.</h2>
+          <ol class="mt-12 grid sm:grid-cols-2 gap-5">
+            <li class="card p-6 flex gap-5"><span class="zero text-4xl text-moss">1</span><p>Collect your business and branding information.</p></li>
+            <li class="card p-6 flex gap-5"><span class="zero text-4xl text-moss">2</span><p>Create and configure the necessary provider accounts.</p></li>
+            <li class="card p-6 flex gap-5"><span class="zero text-4xl text-moss">3</span><p>Connect the model infrastructure.</p></li>
+            <li class="card p-6 flex gap-5"><span class="zero text-4xl text-moss">4</span><p>Configure your API, chat, agents, docs, payments, and dashboard.</p></li>
+            <li class="card p-6 flex gap-5"><span class="zero text-4xl text-moss">5</span><p>Apply your name, logo, colors, domain, and copy.</p></li>
+            <li class="card p-6 flex gap-5"><span class="zero text-4xl text-moss">6</span><p>Hand over the finished platform.</p></li>
+          </ol>
+          <p class="mt-10 text-lg">You do not need to understand model routing, API infrastructure, authentication, or deployment.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAVE + FREE MODELS -->
+    <section class="max-w-7xl mx-auto px-5 lg:px-10 py-24 grid lg:grid-cols-2 gap-10">
+      <div>
+        <p class="mono text-xs uppercase tracking-widest text-moss">05 — Save on AI costs</p>
+        <h2 class="display mt-4 text-4xl sm:text-5xl font-bold leading-tight">Stop paying for every AI tool separately.</h2>
+        <p class="mt-6 text-lg text-ink/75 leading-relaxed">One place to access a large catalog of models instead of managing a collection of separate AI subscriptions. Use the models that fit your needs, including available free models, rather than automatically paying for the most expensive option.</p>
+        <div class="mt-6 flex flex-wrap gap-2"><span class="chip">Free</span><span class="chip">Low-cost</span><span class="chip">Premium</span><span class="chip">Coding</span><span class="chip">Reasoning</span><span class="chip">Image</span><span class="chip">Video</span><span class="chip">Audio &amp; speech</span></div>
+      </div>
+      <div class="card p-8 bg-lime">
+        <p class="mono text-xs uppercase tracking-widest">06 — Free models</p>
+        <h3 class="display mt-4 text-4xl font-bold">Over 100 free model options</h3>
+        <p class="mt-4 text-ink/80 leading-relaxed">Depending on provider availability and usage limits, free options may include text and chat, coding, reasoning, image, video, audio, speech and transcription, embeddings, and other developer tools.</p>
+        <p class="mt-4 text-sm text-ink/70">Each model includes the model ID, capabilities, pricing information, and setup instructions.</p>
+        <a href="#models" class="btn-primary inline-block mt-8 px-6 py-3 rounded-full font-semibold">Explore Free Models</a>
+      </div>
+    </section>
+
+    <!-- MODEL CATEGORIES -->
+    <section id="models" class="bg-ink text-paper py-24">
+      <div class="max-w-7xl mx-auto px-5 lg:px-10">
+        <p class="mono text-xs uppercase tracking-widest text-lime">07 — Model categories</p>
+        <h2 class="display mt-4 text-4xl sm:text-6xl font-bold">One provider. <span class="text-lime">Every kind of AI.</span></h2>
+        <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-paper/20 border border-paper/20">
+          <div class="bg-ink p-7"><h3 class="display text-xl font-bold text-lime">Text &amp; Chat</h3><p class="mt-3 text-paper/70 text-sm leading-relaxed">General-purpose models for writing, research, analysis, customer support, and everyday conversations.</p></div>
+          <div class="bg-ink p-7"><h3 class="display text-xl font-bold text-lime">Coding</h3><p class="mt-3 text-paper/70 text-sm leading-relaxed">Build, debug, explain, refactor, and work with code through compatible development tools.</p></div>
+          <div class="bg-ink p-7"><h3 class="display text-xl font-bold text-lime">Image</h3><p class="mt-3 text-paper/70 text-sm leading-relaxed">Generate and edit images for products, marketing, design, social media, and creative work.</p></div>
+          <div class="bg-ink p-7"><h3 class="display text-xl font-bold text-lime">Video</h3><p class="mt-3 text-paper/70 text-sm leading-relaxed">Create AI video where supported, with additional video capabilities available as an upgrade.</p></div>
+          <div class="bg-ink p-7"><h3 class="display text-xl font-bold text-lime">Audio &amp; Speech</h3><p class="mt-3 text-paper/70 text-sm leading-relaxed">Speech generation, transcription, voice, and audio workflows.</p></div>
+          <div class="bg-ink p-7"><h3 class="display text-xl font-bold text-lime">Reasoning</h3><p class="mt-3 text-paper/70 text-sm leading-relaxed">Complex analysis, planning, technical questions, and multi-step tasks.</p></div>
+          <div class="bg-ink p-7 sm:col-span-2"><h3 class="display text-xl font-bold text-lime">Embedding, Reranking, OCR &amp; Developer</h3><p class="mt-3 text-paper/70 text-sm leading-relaxed">Search, retrieval, document processing, classification, and other technical workflows.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROVIDERS -->
+    <section class="max-w-7xl mx-auto px-5 lg:px-10 py-24">
+      <p class="mono text-xs uppercase tracking-widest text-moss">08 — Model providers</p>
+      <h2 class="display mt-4 text-4xl sm:text-5xl font-bold">Models from the providers you already know.</h2>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <span class="chip">OpenAI</span><span class="chip">Anthropic</span><span class="chip">Google</span><span class="chip">Qwen</span><span class="chip">DeepSeek</span><span class="chip">Meta</span><span class="chip">Mistral</span><span class="chip">xAI</span><span class="chip">Z.AI</span><span class="chip">Moonshot</span><span class="chip">Cohere</span><span class="chip">NVIDIA</span><span class="chip">Baidu</span><span class="chip">ByteDance</span><span class="chip">AI Hubmix</span><span class="chip">Other connected providers</span>
+      </div>
+      <p class="mt-6 text-sm text-ink/60 mono">The provider list stays synchronized with the live catalog.</p>
+    </section>
+
+    <!-- CHAT / API / AGENTS / DASHBOARD -->
+    <section id="api" class="border-y-[1.5px] border-ink">
+      <div class="max-w-7xl mx-auto px-5 lg:px-10 py-24 grid lg:grid-cols-2 gap-16">
+        <div>
+          <p class="mono text-xs uppercase tracking-widest text-moss">09 — Your own AI chat</p>
+          <h2 class="display mt-4 text-4xl font-bold">Give your customers an AI chat they can use immediately.</h2>
+          <ul class="mt-6 space-y-3 text-lg">
+            <li>→ Start conversations</li><li>→ Choose available models</li><li>→ Compare responses</li><li>→ Use free or paid models</li><li>→ Continue previous conversations</li><li>→ Use your provider’s branding</li>
+          </ul>
+          <p class="mt-6 text-ink/70">Image and video generation inside the chat can be offered as optional upgrades.</p>
+        </div>
+        <div>
+          <p class="mono text-xs uppercase tracking-widest text-moss">10 — API &amp; developer platform</p>
+          <h2 class="display mt-4 text-4xl font-bold">One API for every model.</h2>
+          <p class="mt-6 text-lg text-ink/75">Your customers get an OpenAI-compatible API. If an application already supports the OpenAI API format, they can usually connect it by changing the base URL and API key.</p>
+          <div class="card mt-8 p-6 mono text-sm bg-ink text-lime" style="box-shadow:6px 6px 0 #c6f432">
+            <p class="text-paper/60"># change two values</p>
+            <p>base_url = "https://your-brand.xyz/v1"</p>
+            <p>api_key  = "your-key"</p>
+          </div>
+          <ul class="mt-6 grid grid-cols-2 gap-2 text-sm">
+            <li>✓ Create API keys</li><li>✓ Choose models</li><li>✓ Add credits</li><li>✓ View usage</li><li>✓ Read the docs</li><li>✓ Test in the playground</li><li>✓ Change the base URL</li><li>✓ Connect compatible apps</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPS + AGENTS + DASHBOARD -->
+    <section class="max-w-7xl mx-auto px-5 lg:px-10 py-24 grid md:grid-cols-3 gap-6">
+      <div class="card p-8"><p class="mono text-xs uppercase tracking-widest text-moss">11 — Integrations</p><h3 class="display mt-4 text-2xl font-bold">Use your models inside the tools people already use.</h3><p class="mt-4 text-ink/75 text-sm leading-relaxed">Documentation includes recommended apps such as Kilo, JetBrains IDEs, IntelliJ IDEA, WebStorm, PyCharm, VS Code, and OneHub, with the model IDs to use and setup instructions.</p></div>
+      <div class="card p-8"><p class="mono text-xs uppercase tracking-widest text-moss">12 — Agents</p><h3 class="display mt-4 text-2xl font-bold">Simple agents for focused work.</h3><p class="mt-4 text-ink/75 text-sm leading-relaxed">Configure agents for coding, research, writing, customer support, document analysis, business workflows, or specialized model use.</p></div>
+      <div class="card p-8"><p class="mono text-xs uppercase tracking-widest text-moss">13 — Provider dashboard</p><h3 class="display mt-4 text-2xl font-bold">See what your AI business is doing.</h3><p class="mt-4 text-ink/75 text-sm leading-relaxed">Requests, token usage, spend, API keys, usage by key, logs, customers, credits, top models, analytics, model pricing, and upstream connections.</p></div>
+    </section>
+
+    <!-- HOW TO MAKE MONEY -->
+    <section class="bg-clay/40 border-y-[1.5px] border-ink">
+      <div class="max-w-7xl mx-auto px-5 lg:px-10 py-24 grid lg:grid-cols-12 gap-10">
+        <p class="mono text-xs uppercase tracking-widest lg:col-span-3 text-moss">14 — Make money</p>
+        <div class="lg:col-span-9">
+          <h2 class="display text-4xl sm:text-6xl font-bold leading-tight">Operate your own AI business.</h2>
+          <p class="mt-6 text-lg max-w-3xl">Use the platform for yourself or offer AI access to your own customers. Sell API access, sell credits, offer AI chat, offer agents, create specialized AI services, and choose which models to make available.</p>
+          <p class="mt-5 text-lg max-w-3xl">You receive the system and the infrastructure setup. You decide how you want to operate your business.</p>
+          <div class="mt-10 card p-6 max-w-2xl bg-paper">
+            <p class="display text-2xl font-bold">Start small with $1.</p>
+            <p class="mt-2 text-ink/75">Your customers can begin with as little as $1 in credits and test the platform before committing to larger usage.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="max-w-7xl mx-auto px-5 lg:px-10 py-24">
+      <div class="max-w-3xl">
+        <p class="mono text-xs uppercase tracking-widest text-moss">15 — Pricing</p>
+        <h2 class="display mt-4 text-4xl sm:text-6xl font-bold leading-tight">Launch your AI provider for $59.</h2>
+      </div>
+      <div class="mt-14 grid lg:grid-cols-5 gap-6">
+        <div class="card p-10 lg:col-span-3 bg-lime">
+          <p class="mono text-xs uppercase tracking-widest">Founding Launch Offer</p>
+          <p class="display mt-4 text-7xl font-bold">$59 <span class="text-2xl font-medium">one time</span></p>
+          <ul class="mt-8 grid sm:grid-cols-2 gap-3 text-sm font-medium">
+            <li>✓ Complete provider setup</li><li>✓ Branded website</li><li>✓ Domain / base URL configuration</li><li>✓ Connected model providers</li><li>✓ AI chat</li><li>✓ API and documentation</li><li>✓ Playground</li><li>✓ Agents</li><li>✓ Dashboard</li><li>✓ Payments and credits</li><li>✓ First month of access</li><li>✓ Basic setup support</li>
+          </ul>
+          <a href="#cta" class="btn-primary inline-block mt-10 px-8 py-4 rounded-full font-semibold">Launch My AI Provider</a>
+        </div>
+        <div class="card p-10 lg:col-span-2">
+          <p class="mono text-xs uppercase tracking-widest text-moss">Then</p>
+          <p class="display mt-4 text-5xl font-bold">$9<span class="text-2xl font-medium">/month</span></p>
+          <p class="mt-4 text-ink/75">After the first month, covers continued access to the system, basic support, ongoing connection to the platform, and minor adjustments where appropriate.</p>
+          <p class="mt-6 text-sm text-ink/60">This is not unlimited custom development or unlimited support.</p>
+        </div>
+      </div>
+      <div class="mt-10 grid md:grid-cols-2 gap-6">
+        <div class="card p-8"><h3 class="display text-xl font-bold">Optional upgrades</h3><p class="mt-3 text-ink/75 text-sm leading-relaxed">Image and video generation inside chat, advanced chat capabilities, additional integrations, custom changes, and additional setup or customization.</p></div>
+        <div class="card p-8"><h3 class="display text-xl font-bold">Provider listings</h3><p class="mt-3 text-ink/75 text-sm leading-relaxed">After launch, optional growth upgrades for directory inclusion, featured placement, logo and profile listing, and promotional positioning.</p></div>
+      </div>
+    </section>
+
+    <!-- COMING SOON -->
+    <section class="max-w-7xl mx-auto px-5 lg:px-10 pb-24">
+      <div class="border-[1.5px] border-ink rounded-3xl p-10 lg:p-14 grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-5"><p class="mono text-xs uppercase tracking-widest text-moss">16 — Coming soon</p><h2 class="display mt-4 text-4xl font-bold">The platform keeps expanding.</h2></div>
+        <div class="lg:col-span-7 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-lg">
+          <p>→ Your own AI-focused IDE</p><p>→ Full file-tree coding workflows</p><p>→ More built-in integrations</p><p>→ More agent tools</p><p>→ More media-generation capabilities</p><p>→ Provider listing marketplace</p><p>→ Improved customer management</p><p>→ More automation</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="max-w-3xl mx-auto px-5 lg:px-10 pb-24">
+      <h2 class="display text-4xl sm:text-5xl font-bold mb-10">Questions</h2>
+      <div class="space-y-4">
+        <details class="card p-6" open><summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">Do I need to be a developer?<span class="plus text-2xl">+</span></summary><p class="mt-4 text-ink/75 leading-relaxed">No. You receive a finished platform. You do not need to understand model routing, API infrastructure, authentication, or deployment.</p></details>
+        <details class="card p-6"><summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">What happens after the first month?<span class="plus text-2xl">+</span></summary><p class="mt-4 text-ink/75 leading-relaxed">The monthly fee of $9 covers continued access to the system, basic support, ongoing connection to the platform, and minor adjustments where appropriate.</p></details>
+        <details class="card p-6"><summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">Are the free models always free?<span class="plus text-2xl">+</span></summary><p class="mt-4 text-ink/75 leading-relaxed">Free options depend on provider availability and usage limits, so they are not guaranteed to remain free.</p></details>
+        <details class="card p-6"><summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">Can my customers use existing tools?<span class="plus text-2xl">+</span></summary><p class="mt-4 text-ink/75 leading-relaxed">If an application supports the OpenAI API format, customers can usually connect it by changing the base URL and API key.</p></details>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section id="cta" class="bg-ink text-paper">
+      <div class="max-w-7xl mx-auto px-5 lg:px-10 py-28 text-center">
+        <p class="mono text-xs uppercase tracking-widest text-lime">Ready?</p>
+        <h2 class="display mt-6 text-5xl sm:text-7xl font-bold leading-[.95]">Stop using AI platforms.<br/><span class="text-lime">Start owning one.</span></h2>
+        <p class="mt-8 text-lg text-paper/75 max-w-2xl mx-auto">Get your own branded AI-provider business with the model catalog, API, chat, agents, playground, docs, dashboard, and customer platform already prepared.</p>
+        <p class="mono mt-8 text-lg">$59 to launch · First month included · Then $9/month</p>
+        <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+          <a href="#pricing" class="bg-lime text-ink px-9 py-4 rounded-full font-semibold hover:translate-x-[-3px] hover:translate-y-[-3px] hover:shadow-[5px_5px_0_#f4f1ea] transition">Launch My AI Provider</a>
+        </div>
+        <p class="mt-10 text-paper/60">We handle the technical setup. You receive the finished platform.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 bg-ink text-paper/60 border-t border-paper/10">
+    <div class="max-w-7xl mx-auto px-5 lg:px-10 py-8 flex flex-col sm:flex-row justify-between gap-4 text-sm">
+      <span class="display text-paper font-bold">000Labs<span class="text-lime">.xyz</span></span>
+      <span>Terms · Privacy · Support</span>
+    </div>
+  </footer>
+</body>
+</html>

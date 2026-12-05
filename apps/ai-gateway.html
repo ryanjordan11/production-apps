@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Gateway — Compare Landing Pages</title>
+<meta name="description" content="Choose between two AI Gateway landing page designs.">
+<style>
+  :root {
+    --bg: #f7f7f4;
+    --ink: #101114;
+    --muted: #656971;
+    --line: #e8e8e6;
+    --orange: #ff5a36;
+    --violet: #7c5cff;
+    --cyan: #22d3ee;
+    --dark: #0b0d12;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  a { color: inherit; text-decoration: none; }
+  .container { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+  header { height: 74px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.04em; }
+  .logo-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; background: var(--ink); color: #fff; }
+  nav { display: flex; gap: 26px; color: var(--muted); font-size: 14px; }
+  nav a:hover { color: var(--ink); }
+  .hero { text-align: center; padding: 108px 0 92px; background-image: linear-gradient(rgba(16,17,20,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(16,17,20,.045) 1px, transparent 1px); background-size: 44px 44px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.72); border-radius: 999px; padding: 8px 13px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+  h1 { max-width: 850px; margin: 25px auto 22px; font-size: clamp(52px, 9vw, 104px); line-height: .9; letter-spacing: -.085em; }
+  h1 span { color: var(--orange); }
+  .lead { max-width: 620px; margin: 0 auto; color: var(--muted); font-size: 18px; line-height: 1.65; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; padding: 0 0 100px; }
+  .choice { min-height: 440px; border-radius: 25px; padding: 30px; display: flex; flex-direction: column; position: relative; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+  .choice:hover { transform: translateY(-5px); box-shadow: 0 22px 55px rgba(16,17,20,.13); }
+  .choice-dark { background: var(--dark); color: #e8ecf3; border: 1px solid #262c38; }
+  .choice-light { background: #fff; border: 1px solid var(--line); }
+  .choice-dark::before { content: ""; position: absolute; width: 370px; height: 370px; right: -130px; top: -135px; border: 1px solid rgba(34,211,238,.3); border-radius: 50%; box-shadow: 0 0 0 55px rgba(34,211,238,.04), 0 0 0 110px rgba(124,92,255,.035); }
+  .label { position: relative; font: 12px "SFMono-Regular", Consolas, monospace; letter-spacing: .1em; color: var(--orange); }
+  .choice-dark .label { color: var(--cyan); }
+  .arrow { position: relative; align-self: flex-end; font-size: 26px; opacity: .65; }
+  .preview { position: relative; margin-top: auto; }
+  .preview h2 { font-size: clamp(34px, 4vw, 52px); line-height: .98; letter-spacing: -.065em; }
+  .choice-dark h2 span { color: var(--cyan); }
+  .choice-light h2 span { color: var(--orange); }
+  .preview p { max-width: 430px; margin-top: 16px; line-height: 1.6; font-size: 15px; }
+  .choice-dark p { color: #9aa4b5; }
+  .choice-light p { color: var(--muted); }
+  .button { display: inline-block; width: fit-content; margin-top: 26px; border-radius: 999px; padding: 12px 18px; font-size: 14px; font-weight: 700; }
+  .choice-dark .button { background: linear-gradient(135deg, var(--violet), #5b8cff); color: white; }
+  .choice-light .button { background: var(--orange); color: white; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; }
+  @media (max-width: 760px) { nav { display: none; } .hero { padding: 76px 0 65px; } .cards { grid-template-columns: 1fr; padding-bottom: 65px; } .choice { min-height: 390px; } footer { flex-direction: column; } }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="logo" href="index.html"><span class="logo-mark">↗</span> ai gateway</a>
+      <nav><a href="gateway-dark.html">Dark edition</a><a href="gateway-light.html">Light edition</a></nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><span class="dot"></span> Two ways to experience AI Gateway</div>
+        <h1>Every model.<br><span>One gateway.</span></h1>
+        <p class="lead">Compare the two landing page directions and choose the experience you want to show.</p>
+      </section>
+
+      <section class="cards" aria-label="Landing page options">
+        <a class="choice choice-dark" href="gateway-dark.html">
+          <span class="label">01 / DARK EDITION</span>
+          <span class="arrow">↗</span>
+          <div class="preview">
+            <h2>Built for<br><span>production.</span></h2>
+            <p>The technical, developer-first version focused on routing, failover, observability, cost controls, pricing, and enterprise infrastructure.</p>
+            <span class="button">Open dark page ↗</span>
+          </div>
+        </a>
+
+        <a class="choice choice-light" href="gateway-light.html">
+          <span class="label">02 / LIGHT EDITION</span>
+          <span class="arrow">↗</span>
+          <div class="preview">
+            <h2>Build the future,<br><span>not the plumbing.</span></h2>
+            <p>The polished editorial version designed to make the product feel clear, approachable, and fast.</p>
+            <span class="button">Open light page ↗</span>
+          </div>
+        </a>
+      </section>
+    </main>
+
+    <footer><span>© 2026 AI Gateway</span><span>Choose a landing page to continue</span></footer>
+  </div>
+</body>
+</html>

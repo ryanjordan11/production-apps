@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shortly — URL Shortener</title>
+  <style>
+    :root { --bg:#f5f7fb; --card:#fff; --ink:#152238; --muted:#77849a; --line:#e7ebf2; --blue:#3867ff; --blue2:#274ddd; --green:#15a36d; --shadow:0 14px 38px rgba(28,44,78,.08); }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} button,input{font:inherit} button{cursor:pointer;border:0}
+    .shell{min-height:100vh}.nav{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw}.brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:-.04em;font-size:21px}.mark{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#6c89ff,#3867ff);display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 5px 12px #3867ff38}.navright{display:flex;align-items:center;gap:22px;color:var(--muted);font-size:13px}.avatar{width:34px;height:34px;border-radius:50%;background:#e6ebff;color:#3867ff;display:grid;place-items:center;font-weight:700}
+    main{max-width:1160px;margin:0 auto;padding:48px 5vw 72px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--blue);font-weight:800;margin-bottom:9px}.headline{display:flex;justify-content:space-between;align-items:end;margin-bottom:26px}.headline h1{font-size:32px;letter-spacing:-.05em;margin:0 0 6px}.headline p{color:var(--muted);margin:0}.date{color:var(--muted);font-size:12px}
+    .create{background:linear-gradient(125deg,#17284a,#243a70);border-radius:18px;padding:25px;box-shadow:var(--shadow);color:white;margin-bottom:30px}.create h2{font-size:17px;margin:0 0 4px}.create p{color:#b7c2db;margin:0 0 19px;font-size:13px}.form{display:flex;gap:10px}.inputwrap{flex:1;display:flex;align-items:center;background:white;border-radius:10px;padding:0 14px;color:#9ba7bc}.inputwrap span{font-size:17px;margin-right:9px}.inputwrap input{border:0;outline:0;width:100%;height:48px;color:var(--ink);font-size:14px}.primary{background:var(--blue);color:#fff;border-radius:10px;padding:0 23px;font-weight:700;transition:.2s}.primary:hover{background:#557cff;transform:translateY(-1px)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 21px;display:flex;justify-content:space-between;align-items:center}.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;letter-spacing:-.04em;margin-top:5px}.staticon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px}.purple{background:#efedff}.blue{background:#e9efff}.mint{background:#e5f8ef}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.panelhead{padding:21px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.panelhead h2{font-size:16px;margin:0}.panelhead span{color:var(--muted);font-size:12px}.row{display:grid;grid-template-columns:minmax(210px,1.25fr) minmax(180px,1fr) 80px 120px 42px;gap:18px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.th{padding:12px 22px;background:#fbfcfe;color:#91a0b5;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}.link{font-weight:700;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.original{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.clicks{font-weight:700}.status{color:var(--green);font-size:12px;display:flex;align-items:center;gap:5px}.status:before{content:"";width:6px;height:6px;background:var(--green);border-radius:50%}.more{color:#9aa7bb;background:none;font-size:19px}.empty{padding:48px;text-align:center;color:var(--muted)}.empty strong{display:block;color:var(--ink);margin-bottom:5px;font-size:15px}.toast{position:fixed;bottom:24px;right:24px;background:#18294b;color:#fff;padding:13px 17px;border-radius:11px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}.copy{background:#f0f3ff;color:var(--blue);border-radius:7px;padding:7px 9px;font-size:12px;font-weight:700}.copy:hover{background:#e2e8ff}
+    @media(max-width:760px){main{padding-top:30px}.headline{display:block}.date{margin-top:12px}.form{display:block}.primary{height:48px;width:100%;margin-top:10px}.stats{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr 60px 40px;padding:15px}.row .status{display:none}.th{display:none}.panelhead{padding:17px}.navright span{display:none}.create{padding:20px}.headline h1{font-size:28px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="nav"><div class="brand"><div class="mark">↗</div> shortly</div><div class="navright"><span>Help center</span><span>Upgrade</span><div class="avatar">RJ</div></div></nav>
+    <main>
+      <div class="headline"><div><div class="eyebrow">Workspace / Links</div><h1>Your links, simplified.</h1><p>Create, manage, and track every link in one place.</p></div><div class="date" id="today"></div></div>
+      <section class="create"><h2>Shorten a new link</h2><p>Paste a long URL below to create a clean, shareable link.</p><div class="form"><div class="inputwrap"><span>↗</span><input id="urlInput" type="url" placeholder="https://example.com/your-long-url" aria-label="Long URL" /></div><button class="primary" id="shortenBtn">Shorten link&nbsp; →</button></div></section>
+      <section class="stats"><div class="stat"><div><small>Total links</small><strong id="total">0</strong></div><div class="staticon purple">↗</div></div><div class="stat"><div><small>Total clicks</small><strong id="clicks">0</strong></div><div class="staticon blue">⌁</div></div><div class="stat"><div><small>Click-through rate</small><strong id="ctr">0%</strong></div><div class="staticon mint">↗</div></div></section>
+      <section class="panel"><div class="panelhead"><h2>Recent links</h2><span id="countLabel">0 links</span></div><div class="row th"><div>Short link</div><div>Destination</div><div>Clicks</div><div>Status</div><div></div></div><div id="linksList"></div></section>
+    </main>
+  </div><div id="toast" class="toast"></div>
+  <script>
+    const KEY='shortly-links-v1';
+    let links=JSON.parse(localStorage.getItem(KEY)||'[]');
+    const $=s=>document.querySelector(s);
+    $('#today').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).format(new Date());
+    function save(){localStorage.setItem(KEY,JSON.stringify(links));render()}
+    function code(){return Math.random().toString(36).slice(2,8)}
+    function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+    function render(){
+      const total=links.length, clicks=links.reduce((a,b)=>a+b.clicks,0); $('#total').textContent=total;$('#clicks').textContent=clicks;$('#ctr').textContent=total?Math.round(clicks/total*100)+'%':'0%';$('#countLabel').textContent=total+' '+(total===1?'link':'links');
+      $('#linksList').innerHTML=total?links.map((l,i)=>`<div class="row"><div><div class="link">${location.origin+location.pathname+'?s='+l.code}</div><button class="copy" onclick="copyLink(${i})">Copy</button></div><div class="original" title="${escapeHtml(l.url)}">${escapeHtml(l.url)}</div><div class="clicks">${l.clicks}</div><div class="status">Active</div><button class="more" onclick="removeLink(${i})" title="Delete">⋮</button></div>`).join(''):`<div class="empty"><strong>No links yet</strong>Shorten your first URL above and it will appear here.</div>`;
+    }
+    function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+    window.copyLink=async i=>{const l=links[i], short=location.origin+location.pathname+'?s='+l.code;try{await navigator.clipboard.writeText(short);toast('Short link copied to clipboard')}catch(e){toast(short)}};
+    window.removeLink=i=>{if(confirm('Delete this shortened link?')){links.splice(i,1);save();toast('Link deleted')}};
+    $('#shortenBtn').onclick=()=>{let val=$('#urlInput').value.trim();if(!val)return toast('Paste a URL first');try{const u=new URL(val);if(!/^https?:$/.test(u.protocol))throw 0;links.unshift({url:u.href,code:code(),clicks:0,created:Date.now()});$('#urlInput').value='';save();toast('Your short link is ready')}catch(e){toast('Please enter a valid http(s) URL')}};
+    $('#urlInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#shortenBtn').click()});
+    const params=new URLSearchParams(location.search), target=params.get('s');
+    if(target){const hit=links.find(l=>l.code===target);if(hit){hit.clicks++;save();location.replace(hit.url)}else{toast('Short link not found')}}
+    render();
+  </script>
+</body>
+</html>
