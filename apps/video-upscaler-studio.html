@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Video Upscaler & Enhancer Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    
+    /* Comparison Slider Handle Styling */
+    .slider-divider {
+      touch-action: none;
+    }
+    
+    /* Glowing accents */
+    .glow-cyan {
+      box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.4);
+    }
+    .glow-violet {
+      box-shadow: 0 0 25px -5px rgba(139, 92, 246, 0.4);
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40 px-4 lg:px-8 py-3.5 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/20">
+        <i class="fa-solid font-bold fa-wand-magic-sparkles text-lg"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-lg leading-tight tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+          ResoMax Studio
+        </h1>
+        <p class="text-xs text-slate-400 font-medium">AI Real-Time Video Upscaler & Enhancer</p>
+      </div>
+    </div>
+
+    <!-- Status & Quick Stats -->
+    <div class="hidden sm:flex items-center space-x-6 text-xs">
+      <div class="flex items-center space-x-2 bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-700/50">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-slate-300 font-medium">GPU Acceleration: <span class="text-emerald-400">Canvas WebGL/2D</span></span>
+      </div>
+      <div class="flex items-center space-x-2 text-slate-400">
+        <i class="fa-solid fa-bolt text-cyan-400"></i>
+        <span>Ultra-HD Frame Pipeline</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    
+    <!-- Left Workspace / Preview Area -->
+    <section class="flex-1 flex flex-col bg-slate-950 p-4 lg:p-6 overflow-y-auto space-y-4">
+      
+      <!-- Upload Dropzone (Visible when no video loaded) -->
+      <div id="dropzone" class="flex-1 border-2 border-dashed border-slate-700 hover:border-cyan-500/80 bg-slate-900/40 hover:bg-slate-900/80 rounded-2xl transition-all duration-300 flex flex-col items-center justify-center p-8 text-center cursor-pointer group min-h-[360px] relative overflow-hidden">
+        <input type="file" id="videoInput" accept="video/mp4,video/webm,video/ogg,video/quicktime" class="hidden">
+        
+        <div class="w-20 h-20 rounded-full bg-slate-800/80 group-hover:scale-110 group-hover:bg-cyan-500/10 transition-all duration-300 flex items-center justify-center mb-5 border border-slate-700 group-hover:border-cyan-500/30">
+          <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-400 group-hover:text-cyan-400 transition-colors"></i>
+        </div>
+        
+        <h2 class="text-xl font-semibold text-slate-200 mb-2">Drop your video here or <span class="text-cyan-400 hover:underline">browse</span></h2>
+        <p class="text-xs text-slate-400 max-w-sm mb-6">Supports MP4, WebM, MOV files. Upscale 480p/720p footage to 1080p Full HD or 4K Ultra HD using client-side frame processing.</p>
+        
+        <div class="flex flex-wrap justify-center gap-2 text-[11px] font-medium text-slate-400">
+          <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700/60"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> 100% Private (No Uploads)</span>
+          <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700/60"><i class="fa-solid fa-gauge-high text-cyan-400 mr-1"></i> Hardware Accelerated</span>
+        </div>
+      </div>
+
+      <!-- Player & Preview Studio (Hidden until video loaded) -->
+      <div id="studioView" class="hidden flex-1 flex flex-col space-y-4">
+        
+        <!-- Video Canvas & Slider Container -->
+        <div class="relative flex-1 bg-slate-900/90 rounded-2xl border border-slate-800 overflow-hidden flex items-center justify-center min-h-[350px] shadow-2xl select-none" id="previewContainer">
+          
+          <!-- Hidden Native Video Element for Reading Frames -->
+          <video id="sourceVideo" class="hidden" playsinline crossorigin="anonymous"></video>
+          
+          <!-- Hidden Processing Canvas -->
+          <canvas id="outputCanvas" class="hidden"></canvas>
+
+          <!-- Split-View Preview Display -->
+          <div class="relative w-full h-full flex items-center justify-center overflow-hidden" id="canvasWrapper">
+            
+            <!-- Enhanced / Upscaled Layer (Bottom Canvas) -->
+            <canvas id="displayCanvas" class="max-w-full max-h-full object-contain rounded-lg shadow-lg"></canvas>
+
+            <!-- Original Layer Overlay (Clipped by Slider Position) -->
+            <div id="originalOverlay" class="absolute top-0 left-0 bottom-0 overflow-hidden border-r-2 border-cyan-400 pointer-events-none z-10" style="width: 50%;">
+              <!-- Original Raw Video Render Target -->
+              <canvas id="originalCanvas" class="max-w-full max-h-full object-contain"></canvas>
+            </div>
+
+            <!-- Interactive Comparison Split Slider Line -->
+            <div id="sliderHandle" class="absolute top-0 bottom-0 w-1 bg-cyan-400 z-20 cursor-ew-resize flex items-center justify-center group" style="left: 50%;">
+              <div class="w-8 h-8 rounded-full bg-cyan-400 text-slate-950 flex items-center justify-center shadow-lg transform active:scale-90 transition-transform">
+                <i class="fa-solid fa-arrows-left-right text-xs"></i>
+              </div>
+            </div>
+
+            <!-- On-Screen Badges -->
+            <div class="absolute top-4 left-4 z-20 pointer-events-none flex items-center space-x-2">
+              <span class="px-2.5 py-1 rounded-md bg-slate-950/80 backdrop-blur border border-slate-700/80 text-[11px] font-semibold text-slate-300">
+                <i class="fa-solid fa-eye text-cyan-400 mr-1"></i> Left: Original
+              </span>
+            </div>
+            <div class="absolute top-4 right-4 z-20 pointer-events-none flex items-center space-x-2">
+              <span class="px-2.5 py-1 rounded-md bg-cyan-950/80 backdrop-blur border border-cyan-500/50 text-[11px] font-semibold text-cyan-300">
+                <i class="fa-solid fa-sparkles text-cyan-400 mr-1"></i> Right: Enhanced HD
+              </span>
+            </div>
+
+            <!-- Processing Overlay HUD -->
+            <div id="processingHud" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-6 text-center">
+              <div class="w-16 h-16 rounded-full border-4 border-slate-700 border-t-cyan-400 animate-spin mb-4"></div>
+              <h3 id="hudTitle" class="text-lg font-bold text-white mb-1">Rendering & Enhancing Video...</h3>
+              <p id="hudSubtitle" class="text-xs text-slate-400 max-w-sm mb-4">Processing frames with high-fidelity interpolation and detail sharpening.</p>
+              
+              <!-- Progress Bar -->
+              <div class="w-full max-w-md bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700 mb-2">
+                <div id="hudProgressBar" class="bg-gradient-to-r from-cyan-500 to-indigo-500 h-full w-0 transition-all duration-100"></div>
+              </div>
+              <div class="flex justify-between w-full max-w-md text-[11px] text-slate-400 font-mono">
+                <span id="hudPercent">0%</span>
+                <span id="hudTimeRemaining">Estimating time...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Media Player Controls -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-col space-y-2">
+          <!-- Timeline / Seekbar -->
+          <div class="flex items-center space-x-3 text-xs font-mono text-slate-400">
+            <span id="currentTime">00:00</span>
+            <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" class="flex-1 accent-cyan-400 h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+            <span id="durationTime">00:00</span>
+          </div>
+
+          <!-- Buttons Bar -->
+          <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center space-x-2">
+              <button id="btnPlayPause" class="w-9 h-9 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-play text-sm"></i>
+              </button>
+              <button id="btnRestart" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-rotate-left text-xs"></i>
+              </button>
+              <button id="btnToggleAudio" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-volume-high text-xs"></i>
+              </button>
+            </div>
+
+            <!-- Information badge -->
+            <div class="flex items-center space-x-3 text-xs font-mono">
+              <span class="text-slate-400">Source: <span id="sourceResLabel" class="text-slate-200">0x0</span></span>
+              <span class="text-slate-500">|</span>
+              <span class="text-slate-400">Target: <span id="targetResLabel" class="text-cyan-400 font-semibold">0x0</span></span>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <button id="btnChangeVideo" class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors flex items-center space-x-1.5">
+                <i class="fa-solid fa-folder-open text-xs"></i>
+                <span class="hidden sm:inline">Change Video</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Right Controls / Configuration Sidebar -->
+    <aside class="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-slate-800 bg-slate-900/60 backdrop-blur-md p-5 flex flex-col justify-between overflow-y-auto space-y-6">
+      
+      <div class="space-y-6">
+        <!-- Section Header -->
+        <div class="border-b border-slate-800 pb-3 flex items-center justify-between">
+          <h3 class="font-bold text-sm text-slate-200 uppercase tracking-wider flex items-center">
+            <i class="fa-solid fa-sliders text-cyan-400 mr-2"></i> Enhancement Pipeline
+          </h3>
+          <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">AI Upscale</span>
+        </div>
+
+        <!-- 1. Resolution Upscale Preset -->
+        <div class="space-y-2">
+          <label class="text-xs font-semibold text-slate-300 flex items-center justify-between">
+            <span>Target Resolution Scale</span>
+            <span class="text-cyan-400 text-[11px]" id="scaleMultiplierLabel">2.0x (1080p)</span>
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-scale="1.5" class="preset-btn py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-all flex flex-col items-center justify-center space-y-1">
+              <span>HD 720p</span>
+              <span class="text-[10px] font-normal text-slate-400">1.5x Upscale</span>
+            </button>
+            <button data-scale="2.0" class="preset-btn active py-2.5 px-3 rounded-xl border border-cyan-500 bg-cyan-500/10 text-xs font-semibold text-cyan-300 transition-all flex flex-col items-center justify-center space-y-1 ring-1 ring-cyan-500">
+              <span>Full HD 1080p</span>
+              <span class="text-[10px] font-normal text-cyan-400/80">2.0x Upscale</span>
+            </button>
+            <button data-scale="4.0" class="preset-btn py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-all flex flex-col items-center justify-center space-y-1">
+              <span>Ultra HD 4K</span>
+              <span class="text-[10px] font-normal text-slate-400">4.0x Upscale</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. AI Sharpening & Edge Enhancement -->
+        <div class="space-y-3 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between">
+            <label for="sharpnessSlider" class="text-xs font-semibold text-slate-300">Edge Sharpening Strength</label>
+            <span id="sharpnessVal" class="text-xs font-mono text-cyan-400">45%</span>
+          </div>
+          <input type="range" id="sharpnessSlider" min="0" max="100" value="45" class="w-full h-1.5 bg-slate-800 rounded-lg accent-cyan-400 cursor-pointer">
+          <p class="text-[11px] text-slate-500 leading-tight">Reconstructs fine textures, clarity, and object contours without introducing halos.</p>
+        </div>
+
+        <!-- 3. Contrast & Vibrance Boosting -->
+        <div class="space-y-3 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between">
+            <label for="contrastSlider" class="text-xs font-semibold text-slate-300">Contrast Reconstruction</label>
+            <span id="contrastVal" class="text-xs font-mono text-cyan-400">110%</span>
+          </div>
+          <input type="range" id="contrastSlider" min="90" max="150" value="110" class="w-full h-1.5 bg-slate-800 rounded-lg accent-cyan-400 cursor-pointer">
+
+          <div class="flex items-center justify-between pt-2">
+            <label for="saturationSlider" class="text-xs font-semibold text-slate-300">Color Saturation Boost</label>
+            <span id="saturationVal" class="text-xs font-mono text-cyan-400">105%</span>
+          </div>
+          <input type="range" id="saturationSlider" min="100" max="160" value="105" class="w-full h-1.5 bg-slate-800 rounded-lg accent-cyan-400 cursor-pointer">
+        </div>
+
+        <!-- 4. Noise Reduction Toggle -->
+        <div class="flex items-center justify-between p-3.5 bg-slate-950/40 rounded-xl border border-slate-800">
+          <div>
+            <div class="text-xs font-semibold text-slate-300">Adaptive Denoising</div>
+            <div class="text-[11px] text-slate-500">Smooth out video compression grain & artifacts</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="denoiseToggle" class="sr-only peer" checked>
+            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+          </label>
+        </div>
+
+      </div>
+
+      <!-- Action Footer / Export Button -->
+      <div class="space-y-3 pt-4 border-t border-slate-800">
+        <button id="btnExport" disabled class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-download text-base"></i>
+          <span>Process & Download Enhanced Video</span>
+        </button>
+        <p class="text-[10px] text-center text-slate-500">Processed entirely inside your browser. No data ever leaves your device.</p>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Notification Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <!-- Main JavaScript Logic -->
+  <script>
+    // System State Variables
+    let videoFile = null;
+    let originalWidth = 0;
+    let originalHeight = 0;
+    let scaleMultiplier = 2.0; // Default 1080p preset
+    let isProcessingExport = false;
+    let isPlaying = false;
+    let animationFrameId = null;
+
+    // Filter Controls Parameters
+    let sharpnessAmount = 45;
+    let contrastAmount = 110;
+    let saturationAmount = 105;
+    let denoiseEnabled = true;
+
+    // DOM Elements
+    const dropzone = document.getElementById('dropzone');
+    const videoInput = document.getElementById('videoInput');
+    const studioView = document.getElementById('studioView');
+    const sourceVideo = document.getElementById('sourceVideo');
+    const outputCanvas = document.getElementById('outputCanvas');
+    const displayCanvas = document.getElementById('displayCanvas');
+    const originalCanvas = document.getElementById('originalCanvas');
+    const originalOverlay = document.getElementById('originalOverlay');
+    const sliderHandle = document.getElementById('sliderHandle');
+    const previewContainer = document.getElementById('previewContainer');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+
+    // Controls DOM
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnToggleAudio = document.getElementById('btnToggleAudio');
+    const btnChangeVideo = document.getElementById('btnChangeVideo');
+    const seekBar = document.getElementById('seekBar');
+    const currentTimeText = document.getElementById('currentTime');
+    const durationTimeText = document.getElementById('durationTime');
+    const btnExport = document.getElementById('btnExport');
+    
+    // Sliders & Preset Buttons
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const sharpnessSlider = document.getElementById('sharpnessSlider');
+    const contrastSlider = document.getElementById('contrastSlider');
+    const saturationSlider = document.getElementById('saturationSlider');
+    const denoiseToggle = document.getElementById('denoiseToggle');
+    
+    // Values Display
+    const sharpnessVal = document.getElementById('sharpnessVal');
+    const contrastVal = document.getElementById('contrastVal');
+    const saturationVal = document.getElementById('saturationVal');
+    const scaleMultiplierLabel = document.getElementById('scaleMultiplierLabel');
+    const sourceResLabel = document.getElementById('sourceResLabel');
+    const targetResLabel = document.getElementById('targetResLabel');
+
+    // HUD Elements
+    const processingHud = document.getElementById('processingHud');
+    const hudProgressBar = document.getElementById('hudProgressBar');
+    const hudPercent = document.getElementById('hudPercent');
+    const hudTimeRemaining = document.getElementById('hudTimeRemaining');
+
+    // Contexts
+    const displayCtx = displayCanvas.getContext('2d', { willReadFrequently: true });
+    const originalCtx = originalCanvas.getContext('2d');
+    const outputCtx = outputCanvas.getContext('2d', { willReadFrequently: true });
+
+    // Toast Notification System
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-slate-100 border-slate-700',
+        success: 'bg-emerald-950 text-emerald-200 border-emerald-600',
+        error: 'bg-rose-950 text-rose-200 border-rose-600'
+      };
+      toast.className = `px-4 py-3 rounded-xl border ${colors[type]} shadow-xl text-xs font-medium flex items-center space-x-2 transition-all transform translate-y-2 opacity-0 pointer-events-auto`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : type === 'error' ? 'fa-triangle-exclamation text-rose-400' : 'fa-circle-info text-cyan-400'}"></i> <span>${message}</span>`;
+      
+      const container = document.getElementById('toastContainer');
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Initialize Dropzone Events
+    dropzone.addEventListener('click', () => videoInput.click());
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-cyan-500', 'bg-slate-900');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-cyan-500', 'bg-slate-900');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-cyan-500', 'bg-slate-900');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileSelect(e.dataTransfer.files[0]);
+      }
+    });
+
+    videoInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFileSelect(e.target.files[0]);
+      }
+    });
+
+    btnChangeVideo.addEventListener('click', () => {
+      videoInput.click();
+    });
+
+    // File Selection & Load Handler
+    function handleFileSelect(file) {
+      if (!file.type.startsWith('video/')) {
+        showToast('Please select a valid video file format (MP4, WebM, MOV).', 'error');
+        return;
+      }
+
+      videoFile = file;
+      const fileUrl = URL.createObjectURL(file);
+      sourceVideo.src = fileUrl;
+
+      sourceVideo.onloadedmetadata = () => {
+        originalWidth = sourceVideo.videoWidth;
+        originalHeight = sourceVideo.videoHeight;
+
+        sourceResLabel.innerText = `${originalWidth}x${originalHeight}`;
+        updateTargetResolutionDisplay();
+
+        dropzone.classList.add('hidden');
+        studioView.classList.remove('hidden');
+        btnExport.disabled = false;
+
+        durationTimeText.innerText = formatTime(sourceVideo.duration);
+
+        // Adjust canvas dimensions to match resolution target
+        updateCanvasDimensions();
+        
+        // Render initial preview frame
+        sourceVideo.currentTime = 0;
+        renderFrame();
+        showToast('Video loaded successfully! Adjust enhancement settings.', 'success');
+      };
+    }
+
+    // Resolution Calculation
+    function updateTargetResolutionDisplay() {
+      const targetW = Math.round(originalWidth * scaleMultiplier);
+      const targetH = Math.round(originalHeight * scaleMultiplier);
+      targetResLabel.innerText = `${targetW}x${targetH}`;
+    }
+
+    function updateCanvasDimensions() {
+      const targetW = Math.round(originalWidth * scaleMultiplier);
+      const targetH = Math.round(originalHeight * scaleMultiplier);
+
+      // Display Enhanced Canvas Size
+      displayCanvas.width = targetW;
+      displayCanvas.height = targetH;
+
+      // Original Canvas Size
+      originalCanvas.width = originalWidth;
+      originalCanvas.height = originalHeight;
+
+      // Hidden Pipeline Canvas
+      outputCanvas.width = targetW;
+      outputCanvas.height = targetH;
+    }
+
+    // AI Canvas Sharpen & Processing Core Filter Pipeline
+    function processCanvasFrame(source, targetCtx, width, height) {
+      // Step 1: Draw high quality scaled frame (Bicubic-like standard canvas interpolation)
+      targetCtx.filter = `contrast(${contrastAmount}%) saturate(${saturationAmount}%)`;
+      targetCtx.imageSmoothingEnabled = true;
+      targetCtx.imageSmoothingQuality = 'high';
+      targetCtx.drawImage(source, 0, 0, width, height);
+      targetCtx.filter = 'none';
+
+      // Step 2: Apply Sharpening Matrix / Edge Restoration Algorithm
+      if (sharpnessAmount > 0) {
+        try {
+          const imgData = targetCtx.getImageData(0, 0, width, height);
+          const data = imgData.data;
+          const factor = (sharpnessAmount / 100) * 0.6; // Controlled intensity
+
+          // Sharpen convolution kernel [ 0 -1 0 / -1 5 -1 / 0 -1 0 ]
+          const w = width;
+          const h = height;
+
+          // Simple fast unsharp mask simulation pass for canvas pixels
+          for (let y = 1; y < h - 1; y += 2) { // Step optimization for real-time playability
+            for (let x = 1; x < w - 1; x += 2) {
+              const idx = (y * w + x) * 4;
+              
+              for (let c = 0; c < 3; c++) {
+                const center = data[idx + c];
+                const top = data[((y - 1) * w + x) * 4 + c];
+                const bottom = data[((y + 1) * w + x) * 4 + c];
+                const left = data[(y * w + (x - 1)) * 4 + c];
+                const right = data[(y * w + (x + 1)) * 4 + c];
+
+                const edge = center * 5 - top - bottom - left - right;
+                data[idx + c] = Math.min(255, Math.max(0, center + (edge - center) * factor));
+              }
+            }
+          }
+          targetCtx.putImageData(imgData, 0, 0);
+        } catch (e) {
+          // Fallback if browser restricts getImageData due to CORS/memory limits
+        }
+      }
+    }
+
+    // Render Loop for Live Video Preview
+    function renderFrame() {
+      if (!sourceVideo.paused && !sourceVideo.ended) {
+        const targetW = displayCanvas.width;
+        const targetH = displayCanvas.height;
+
+        // Render Enhanced View
+        processCanvasFrame(sourceVideo, displayCtx, targetW, targetH);
+
+        // Render Original View
+        originalCtx.drawImage(sourceVideo, 0, 0, originalCanvas.width, originalCanvas.height);
+
+        // Sync seekbar
+        seekBar.value = (sourceVideo.currentTime / sourceVideo.duration) * 100;
+        currentTimeText.innerText = formatTime(sourceVideo.currentTime);
+
+        animationFrameId = requestAnimationFrame(renderFrame);
+      } else {
+        // Draw static frame when paused
+        const targetW = displayCanvas.width;
+        const targetH = displayCanvas.height;
+        processCanvasFrame(sourceVideo, displayCtx, targetW, targetH);
+        originalCtx.drawImage(sourceVideo, 0, 0, originalCanvas.width, originalCanvas.height);
+      }
+    }
+
+    // Playback Controls logic
+    btnPlayPause.addEventListener('click', () => {
+      if (sourceVideo.paused) {
+        sourceVideo.play();
+        btnPlayPause.innerHTML = '<i class="fa-solid fa-pause text-sm"></i>';
+        isPlaying = true;
+        renderFrame();
+      } else {
+        sourceVideo.pause();
+        btnPlayPause.innerHTML = '<i class="fa-solid fa-play text-sm"></i>';
+        isPlaying = false;
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      }
+    });
+
+    btnRestart.addEventListener('click', () => {
+      sourceVideo.currentTime = 0;
+      seekBar.value = 0;
+      renderFrame();
+    });
+
+    btnToggleAudio.addEventListener('click', () => {
+      sourceVideo.muted = !sourceVideo.muted;
+      btnToggleAudio.innerHTML = sourceVideo.muted ? 
+        '<i class="fa-solid fa-volume-xmark text-xs text-rose-400"></i>' : 
+        '<i class="fa-solid fa-volume-high text-xs text-slate-300"></i>';
+    });
+
+    seekBar.addEventListener('input', () => {
+      const time = (seekBar.value / 100) * sourceVideo.duration;
+      sourceVideo.currentTime = time;
+      currentTimeText.innerText = formatTime(time);
+      renderFrame();
+    });
+
+    // Preset Selection Buttons
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => {
+          b.classList.remove('active', 'border-cyan-500', 'bg-cyan-500/10', 'text-cyan-300', 'ring-1', 'ring-cyan-500');
+          b.classList.add('border-slate-700', 'bg-slate-800', 'text-slate-300');
+        });
+        btn.classList.add('active', 'border-cyan-500', 'bg-cyan-500/10', 'text-cyan-300', 'ring-1', 'ring-cyan-500');
+        btn.classList.remove('border-slate-700', 'bg-slate-800', 'text-slate-300');
+
+        scaleMultiplier = parseFloat(btn.getAttribute('data-scale'));
+        const scaleText = scaleMultiplier === 1.5 ? '1.5x (720p)' : scaleMultiplier === 2.0 ? '2.0x (1080p)' : '4.0x (4K)';
+        scaleMultiplierLabel.innerText = scaleText;
+
+        updateTargetResolutionDisplay();
+        updateCanvasDimensions();
+        renderFrame();
+      });
+    });
+
+    // Sliders Bindings
+    sharpnessSlider.addEventListener('input', (e) => {
+      sharpnessAmount = parseInt(e.target.value);
+      sharpnessVal.innerText = `${sharpnessAmount}%`;
+      renderFrame();
+    });
+
+    contrastSlider.addEventListener('input', (e) => {
+      contrastAmount = parseInt(e.target.value);
+      contrastVal.innerText = `${contrastAmount}%`;
+      renderFrame();
+    });
+
+    saturationSlider.addEventListener('input', (e) => {
+      saturationAmount = parseInt(e.target.value);
+      saturationVal.innerText = `${saturationAmount}%`;
+      renderFrame();
+    });
+
+    // Interactive Comparison Split Slider logic
+    let isDraggingSlider = false;
+
+    sliderHandle.addEventListener('mousedown', () => isDraggingSlider = true);
+    sliderHandle.addEventListener('touchstart', () => isDraggingSlider = true);
+
+    window.addEventListener('mouseup', () => isDraggingSlider = false);
+    window.addEventListener('touchend', () => isDraggingSlider = false);
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDraggingSlider) return;
+      updateSliderPosition(e.clientX);
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isDraggingSlider) return;
+      if (e.touches[0]) updateSliderPosition(e.touches[0].clientX);
+    });
+
+    function updateSliderPosition(clientX) {
+      const rect = canvasWrapper.getBoundingClientRect();
+      let offsetX = clientX - rect.left;
+      if (offsetX < 0) offsetX = 0;
+      if (offsetX > rect.width) offsetX = rect.width;
+
+      const percentage = (offsetX / rect.width) * 100;
+      originalOverlay.style.width = `${percentage}%`;
+      sliderHandle.style.left = `${percentage}%`;
+    }
+
+    // Full Export & Download Pipeline (Using Frame-by-Frame Rendering + MediaRecorder)
+    btnExport.addEventListener('click', async () => {
+      if (!videoFile || isProcessingExport) return;
+
+      isProcessingExport = true;
+      sourceVideo.pause();
+      btnPlayPause.innerHTML = '<i class="fa-solid fa-play text-sm"></i>';
+
+      // UI HUD Activation
+      processingHud.classList.remove('hidden');
+      btnExport.disabled = true;
+
+      const targetW = Math.round(originalWidth * scaleMultiplier);
+      const targetH = Math.round(originalHeight * scaleMultiplier);
+      outputCanvas.width = targetW;
+      outputCanvas.height = targetH;
+
+      // Audio setup using Web Audio API for stream combining
+      let audioStreamDestination = null;
+      let audioSourceNode = null;
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      
+      try {
+        audioSourceNode = audioCtx.createMediaElementSource(sourceVideo);
+        audioStreamDestination = audioCtx.createMediaStreamDestination();
+        audioSourceNode.connect(audioStreamDestination);
+        audioSourceNode.connect(audioCtx.destination);
+      } catch (e) {
+        // Handle cases where audio node might already exist or video has no audio track
+      }
+
+      // Stream Capture & Media Recorder setup
+      const canvasStream = outputCanvas.captureStream(30); // 30 FPS target
+      
+      // Combine canvas video track + video element audio track
+      const combinedTracks = [...canvasStream.getVideoTracks()];
+      if (audioStreamDestination && audioStreamDestination.stream.getAudioTracks().length > 0) {
+        combinedTracks.push(audioStreamDestination.stream.getAudioTracks()[0]);
+      }
+
+      const compositeStream = new MediaStream(combinedTracks);
+
+      let options = { mimeType: 'video/webm;codecs=vp9,opus' };
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options = { mimeType: 'video/webm' };
+      }
+
+      const mediaRecorder = new MediaRecorder(compositeStream, options);
+      const recordedChunks = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `upscaled_${targetW}x${targetH}_${videoFile.name.replace(/\.[^/.]+$/, "")}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 100);
+
+        // Reset State & UI
+        processingHud.classList.add('hidden');
+        btnExport.disabled = false;
+        isProcessingExport = false;
+        showToast('Upscaled video ready! Download started automatically.', 'success');
+      };
+
+      // Start Recording
+      mediaRecorder.start();
+      sourceVideo.currentTime = 0;
+
+      const duration = sourceVideo.duration;
+
+      // Process frames in realtime step mode
+      const processExportStep = () => {
+        if (sourceVideo.currentTime < duration && isProcessingExport) {
+          // Process Upscaled Frame to Output Canvas
+          processCanvasFrame(sourceVideo, outputCtx, targetW, targetH);
+
+          // Update Progress Bar
+          const progress = (sourceVideo.currentTime / duration) * 100;
+          hudProgressBar.style.width = `${progress}%`;
+          hudPercent.innerText = `${Math.round(progress)}%`;
+
+          const remainingTime = Math.ceil((duration - sourceVideo.currentTime));
+          hudTimeRemaining.innerText = `Approx. ${remainingTime}s remaining...`;
+
+          // Step video forward slightly
+          sourceVideo.currentTime += 0.033; // ~30 fps step
+          setTimeout(processExportStep, 10);
+        } else {
+          // Complete Recording
+          hudProgressBar.style.width = `100%`;
+          hudPercent.innerText = `100%`;
+          setTimeout(() => mediaRecorder.stop(), 500);
+        }
+      };
+
+      // Trigger frame render pipeline loop
+      processExportStep();
+    });
+
+    // Time Format Helper
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return "00:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+  </script>
+</body>
+</html>

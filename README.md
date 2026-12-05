@@ -52,7 +52,7 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/pulse-music-streaming.html)** · Code: [`apps/pulse-music-streaming.html`](apps/pulse-music-streaming.html)
 
-## 28 more apps
+## 35 more apps
 
 ### 000Labs.xyz
 [![000Labs.xyz — Become Your Own AI Provider](screenshots/000labs-xyz.png)](https://ryanjordan11.github.io/production-apps/apps/000labs-xyz.html)
@@ -221,6 +221,48 @@ A collection of 31 production-ready web apps built by Ryan Jordan. Each app is a
 *One API for every AI model*
 
 **[Open live app](https://ryanjordan11.github.io/production-apps/apps/gateway.html)** · Code: [`apps/gateway.html`](apps/gateway.html)
+
+### Voice Notes Planner
+[![Voice Notes Planner](screenshots/voice-notes.png)](https://ryanjordan11.github.io/production-apps/apps/voice-notes.html)
+*Talk your tasks; each sentence becomes a checklist item*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/voice-notes.html)** · Code: [`apps/voice-notes.html`](apps/voice-notes.html)
+
+### RusoMax Video Upscaler Studio
+[![RusoMax Video Upscaler Studio](screenshots/video-upscaler-studio.png)](https://ryanjordan11.github.io/production-apps/apps/video-upscaler-studio.html)
+*AI video upscaler and enhancer, 720p to 4K*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/video-upscaler-studio.html)** · Code: [`apps/video-upscaler-studio.html`](apps/video-upscaler-studio.html)
+
+### Automations Dashboard
+[![Automations Dashboard](screenshots/automations-dashboard.png)](https://ryanjordan11.github.io/production-apps/apps/automations-dashboard.html)
+*Scheduled automations and templates, like auto-posting to Facebook and LinkedIn*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/automations-dashboard.html)** · Code: [`apps/automations-dashboard.html`](apps/automations-dashboard.html)
+
+### Claude Project Interface
+[![Claude Project Interface](screenshots/claude-project-interface.png)](https://ryanjordan11.github.io/production-apps/apps/claude-project-interface.html)
+*Claude-style project workspace clone*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/claude-project-interface.html)** · Code: [`apps/claude-project-interface.html`](apps/claude-project-interface.html)
+
+### AI Context Composer Chat
+[![AI Context Composer Chat](screenshots/ai-context-composer-chat.png)](https://ryanjordan11.github.io/production-apps/apps/ai-context-composer-chat.html)
+*Ubiquitous multi-agent chat with pinned context and prompt payload builder*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/ai-context-composer-chat.html)** · Code: [`apps/ai-context-composer-chat.html`](apps/ai-context-composer-chat.html) · React source: [`src/ai_context_composer_chat.tsx`](src/ai_context_composer_chat.tsx)
+
+### Reel Studio AI
+[![Reel Studio AI](screenshots/reel-studio-ai.png)](https://ryanjordan11.github.io/production-apps/apps/reel-studio-ai.html)
+*Text animation presets with timing controls and a video timeline*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/reel-studio-ai.html)** · Code: [`apps/reel-studio-ai.html`](apps/reel-studio-ai.html) · React source: [`src/reel_studio_ai.tsx`](src/reel_studio_ai.tsx)
+
+### CommandOS
+[![CommandOS](screenshots/commandos.png)](https://ryanjordan11.github.io/production-apps/apps/commandos.html)
+*Upload a photo and generate styled collections from look packs*
+
+**[Open live app](https://ryanjordan11.github.io/production-apps/apps/commandos.html)** · Code: [`apps/commandos.html`](apps/commandos.html) · React source: [`src/commandos.tsx`](src/commandos.tsx)
 
 ## Live hosted apps
 

@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude — Project</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            claude: {
+              bg: '#FFFFFF',
+              sidebar: '#FAF9F6',
+              border: '#EAE8E3',
+              borderStrong: '#DCDAD3',
+              text: '#1C1B18',
+              muted: '#73726E',
+              subtle: '#9C9A94',
+              hover: '#F2F0EB',
+              pillActive: '#FFFFFF',
+              pillBg: '#F4F3EF',
+              accent: '#D97757',
+              blueBadgeBg: '#EEF2FF',
+              blueBadgeText: '#4F6BED',
+              cardInner: '#F7F6F2',
+            }
+          },
+          boxShadow: {
+            'prompt': '0 2px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.04)',
+            'prompt-focus': '0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.05)',
+            'pill': '0 1px 2px rgba(0, 0, 0, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: #FFFFFF;
+      color: #1C1B18;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E2E0D8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #CECCC3;
+    }
+
+    textarea:focus, input:focus {
+      outline: none;
+    }
+
+    /* Typing pulse animation */
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.75); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: pulseDot 1.3s infinite ease-in-out 0s; }
+    .dot-2 { animation: pulseDot 1.3s infinite ease-in-out 0.16s; }
+    .dot-3 { animation: pulseDot 1.3s infinite ease-in-out 0.32s; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-claude-bg text-claude-text select-none">
+
+  <!-- App Container -->
+  <div id="app" class="flex h-full w-full overflow-hidden relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="mobile-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/20 z-20 hidden lg:hidden transition-opacity"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="w-[235px] shrink-0 bg-claude-sidebar border-r border-claude-border flex flex-col justify-between h-full z-30 fixed lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      
+      <!-- Top Section -->
+      <div class="flex flex-col flex-1 overflow-y-auto px-2.5 pt-3.5 pb-2">
+        
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-2 mb-3.5">
+          <div class="flex items-center gap-2">
+            <!-- Sidebar Toggle Icon -->
+            <button onclick="toggleDesktopSidebar()" title="Toggle sidebar" class="text-claude-muted hover:text-claude-text p-1 rounded-md hover:bg-claude-hover transition-colors">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2.5" width="12" height="11" rx="2" />
+                <line x1="6" y1="2.5" x2="6" y2="13.5" />
+              </svg>
+            </button>
+            <!-- Claude Wordmark -->
+            <span class="font-serif text-[19px] font-medium tracking-[-0.015em] text-claude-text leading-none pt-0.5">Claude</span>
+          </div>
+          <!-- Mobile Close Button -->
+          <button onclick="toggleSidebar(false)" class="lg:hidden text-claude-muted hover:text-claude-text p-1 rounded-md">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="space-y-0.5 text-[13px] font-medium text-[#2E2D29]">
+          
+          <!-- + New -->
+          <button onclick="startNewChat()" class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg hover:bg-claude-hover transition-colors text-left group">
+            <svg class="w-4 h-4 text-claude-muted group-hover:text-claude-text transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <path d="M8 3.2v9.6M3.2 8h9.6" />
+            </svg>
+            <span>New</span>
+          </button>
+
+          <!-- Search -->
+          <button onclick="openSearchModal()" class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg hover:bg-claude-hover transition-colors text-left group">
+            <svg class="w-4 h-4 text-claude-muted group-hover:text-claude-text transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7.2" cy="7.2" r="4.5" />
+              <path d="M10.6 10.6L13.5 13.5" />
+            </svg>
+            <span>Search</span>
+          </button>
+
+          <!-- Projects (Active Context) -->
+          <button onclick="resetToProjectEmpty()" class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg hover:bg-claude-hover transition-colors text-left group">
+            <svg class="w-4 h-4 text-claude-muted group-hover:text-claude-text transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="2.5" width="11" height="3.2" rx="0.8" />
+              <path d="M3.5 5.7v7.1a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5.7" />
+              <line x1="6.5" y1="8.5" x2="9.5" y2="8.5" />
+            </svg>
+            <span>Projects</span>
+          </button>
+
+          <!-- Artifacts -->
+          <button onclick="showToast('Artifacts gallery is empty for this project.')" class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg hover:bg-claude-hover transition-colors text-left group">
+            <svg class="w-4 h-4 text-claude-muted group-hover:text-claude-text transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="4.5" width="7.5" height="9" rx="1.4" />
+              <path d="M6 4.5V3.4A1.4 1.4 0 0 1 7.4 2h4.7a1.4 1.4 0 0 1 1.4 1.4v6.7a1.4 1.4 0 0 1-1.4 1.4H10" />
+            </svg>
+            <span>Artifacts</span>
+          </button>
+
+          <!-- Code + Upgrade Pill -->
+          <button onclick="openUpgradeModal()" class="w-full flex items-center justify-between px-2.5 py-[7px] rounded-lg hover:bg-claude-hover transition-colors text-left group">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-claude-muted group-hover:text-claude-text transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="5.2 5.2 2.4 8 5.2 10.8" />
+                <polyline points="10.8 5.2 13.6 8 10.8 10.8" />
+                <line x1="9" y1="3.8" x2="7" y2="12.2" />
+              </svg>
+              <span>Code</span>
+            </div>
+            <span class="text-[11px] font-medium px-2 py-[1.5px] rounded-full bg-claude-blueBadgeBg text-claude-blueBadgeText leading-tight">
+              Upgrade
+            </span>
+          </button>
+
+          <!-- Plugins -->
+          <button onclick="showToast('No plugins enabled in this workspace.')" class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg hover:bg-claude-hover transition-colors text-left group">
+            <svg class="w-4 h-4 text-claude-muted group-hover:text-claude-text transition-colors shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2.5v2.5M10 2.5v2.5" />
+              <path d="M4.2 5h7.6v2.6a3.8 3.8 0 0 1-3.8 3.8h0a3.8 3.8 0 0 1-3.8-3.8V5z" />
+              <path d="M8 11.4v2.3" />
+            </svg>
+            <span>Plugins</span>
+          </button>
+        </nav>
+
+        <!-- Collapsible Sections: Pinned & Chats and tasks -->
+        <div class="mt-5 space-y-3 px-2">
+          
+          <!-- Pinned -->
+          <div>
+            <button onclick="toggleSection('pinned-list', 'pinned-chevron')" class="flex items-center gap-1 text-[11.5px] font-medium text-claude-muted hover:text-claude-text transition-colors py-0.5">
+              <span>Pinned</span>
+              <svg id="pinned-chevron" class="w-3 h-3 transition-transform duration-150" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4.5 3 7.5 6 4.5 9" />
+              </svg>
+            </button>
+            <div id="pinned-list" class="hidden mt-1 space-y-0.5 pl-1">
+              <p class="text-[11.5px] text-claude-subtle py-1">No pinned items</p>
+            </div>
+          </div>
+
+          <!-- Chats and tasks -->
+          <div>
+            <div class="flex items-center justify-between">
+              <button onclick="toggleSection('chats-list', 'chats-chevron')" class="flex items-center gap-1 text-[11.5px] font-medium text-claude-muted hover:text-claude-text transition-colors py-0.5">
+                <span>Chats and tasks</span>
+                <svg id="chats-chevron" class="w-3 h-3 transition-transform duration-150" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4.5 3 7.5 6 4.5 9" />
+                </svg>
+              </button>
+              <button onclick="toggleSection('chats-list', 'chats-chevron')" title="Filter chats" class="text-claude-muted hover:text-claude-text p-1 rounded hover:bg-claude-hover transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                  <line x1="2.5" y1="4.5" x2="13.5" y2="4.5" />
+                  <line x1="4.5" y1="8" x2="11.5" y2="8" />
+                  <line x1="6.5" y1="11.5" x2="9.5" y2="11.5" />
+                </svg>
+              </button>
+            </div>
+            <div id="chats-list" class="hidden mt-1 space-y-0.5">
+              <div id="sidebar-chat-history" class="space-y-0.5">
+                <p class="text-[11.5px] text-claude-subtle py-1">No recent chats</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom User Footer -->
+      <div class="border-t border-claude-border px-2.5 py-2.5 flex items-center justify-between bg-claude-sidebar">
+        <button onclick="openUpgradeModal()" class="flex items-center gap-2 px-1.5 py-1 rounded-lg hover:bg-claude-hover transition-colors text-left min-w-0">
+          <!-- Avatar Circle -->
+          <div class="w-[22px] h-[22px] rounded-full bg-[#B8541A] text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+            R
+          </div>
+          <!-- Name + Tier -->
+          <div class="flex items-center gap-1 text-[12.5px] truncate">
+            <span class="font-medium text-claude-text">Ryan</span>
+            <span class="text-claude-muted">·</span>
+            <span class="text-claude-muted font-normal">Free</span>
+            <svg class="w-3 h-3 text-claude-muted ml-0.5 shrink-0" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 4.5 6 7.5 9 4.5" />
+            </svg>
+          </div>
+        </button>
+
+        <!-- Bottom Right Monitor / Download App Icon -->
+        <button onclick="showToast('Claude Desktop is up to date.')" title="Get Claude desktop app" class="text-claude-muted hover:text-claude-text p-1.5 rounded-lg hover:bg-claude-hover transition-colors shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2.5" width="12" height="8.5" rx="1.4" />
+            <path d="M5.5 13.5h5" />
+            <path d="M8 11v2.5" />
+            <circle cx="12.5" cy="11.5" r="2.2" fill="#FAF9F6" stroke="currentColor" stroke-width="1.2" />
+            <path d="M12.5 10.6v1.8M11.7 11.7l.8.8.8-.8" stroke-width="1.1" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col h-full bg-claude-bg min-w-0 overflow-hidden relative">
+      
+      <!-- Top Breadcrumb Bar -->
+      <header class="h-[46px] border-b border-claude-border px-4 lg:px-5 flex items-center justify-between shrink-0 bg-claude-bg z-10">
+        <!-- Left Breadcrumb -->
+        <div class="flex items-center gap-2 text-[12.5px] min-w-0">
+          <!-- Mobile Sidebar Button -->
+          <button onclick="toggleSidebar(true)" class="lg:hidden text-claude-muted hover:text-claude-text p-1 -ml-1 rounded-md hover:bg-claude-hover shrink-0">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <rect x="2" y="2.5" width="12" height="11" rx="2" />
+              <line x1="6" y1="2.5" x2="6" y2="13.5" />
+            </svg>
+          </button>
+
+          <!-- Re-open desktop sidebar button when collapsed -->
+          <button id="reopen-sidebar-btn" onclick="toggleDesktopSidebar()" class="hidden text-claude-muted hover:text-claude-text p-1 -ml-1 rounded-md hover:bg-claude-hover shrink-0">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <rect x="2" y="2.5" width="12" height="11" rx="2" />
+              <line x1="6" y1="2.5" x2="6" y2="13.5" />
+            </svg>
+          </button>
+
+          <!-- Overview Mode Breadcrumb: Projects / Project -->
+          <div id="overview-breadcrumb" class="flex items-center gap-2">
+            <button onclick="resetToProjectEmpty()" class="text-claude-muted hover:text-claude-text transition-colors font-normal">Projects</button>
+            <span class="text-[#C7C5BE] font-light">/</span>
+            <span id="breadcrumb-project-name" class="text-claude-text font-medium">Project</span>
+          </div>
+
+          <!-- Active Chat Mode Breadcrumb: Project / Chat Title v -->
+          <div id="chat-breadcrumb" class="hidden flex items-center gap-2 min-w-0">
+            <button onclick="resetToProjectEmpty()" class="text-claude-muted hover:text-claude-text transition-colors font-normal shrink-0" id="chat-breadcrumb-project">Project</button>
+            <span class="text-[#C7C5BE] font-light shrink-0">/</span>
+            <button onclick="toggleProjectMenu()" class="flex items-center gap-1 text-claude-text font-medium truncate hover:bg-claude-hover px-1.5 py-0.5 rounded-md transition-colors">
+              <span id="chat-breadcrumb-title" class="truncate">New chat</span>
+              <svg class="w-3 h-3 text-claude-muted shrink-0" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 4.5 6 7.5 9 4.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Center Free Plan Pill (Shown in Active Chat Mode like screenshot) -->
+        <div id="header-free-plan-pill" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F4F0] border border-[#EAE8E3] text-[11.5px] text-claude-muted">
+          <span>Free plan</span>
+          <span>·</span>
+          <button onclick="openUpgradeModal()" class="text-[#4F6BED] hover:underline font-medium">Upgrade</button>
+          <button onclick="this.parentElement.classList.add('!hidden')" title="Dismiss" class="ml-0.5 text-claude-muted hover:text-claude-text">
+            <svg class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <path d="M3 3l6 6M9 3l-6 6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Right Header Controls (Shown in Active Chat Mode: Share + Project Context Sidebar Toggle) -->
+        <div id="header-chat-actions" class="hidden flex items-center gap-1.5">
+          <button onclick="shareCurrentChat()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-claude-border bg-white hover:bg-claude-hover text-[12px] font-medium text-claude-text transition-colors">
+            <svg class="w-3.5 h-3.5 text-claude-muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 2.5v7.5" />
+              <polyline points="5 5.5 8 2.5 11 5.5" />
+              <path d="M3.5 9.5v3a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-3" />
+            </svg>
+            <span>Share</span>
+          </button>
+          <button onclick="toggleChatContextDrawer()" id="toggle-context-drawer-btn" title="Project knowledge" class="p-1.5 rounded-lg border border-claude-border bg-white hover:bg-claude-hover text-claude-text transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2.5" width="12" height="11" rx="2" />
+              <line x1="10" y1="2.5" x2="10" y2="13.5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: PROJECT OVERVIEW (Initial Landing State) -->
+      <div id="project-overview-view" class="flex-1 overflow-y-auto px-5 sm:px-8 lg:px-12 pt-6 pb-12">
+        <div class="max-w-[1060px] mx-auto w-full">
+
+          <!-- Project Title & Top-Right Actions Row -->
+          <div class="flex items-center justify-between mb-5">
+            <h1 id="project-title" contenteditable="true" spellcheck="false" onblur="syncProjectTitle(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" class="font-serif text-[27px] font-medium tracking-[-0.015em] text-claude-text leading-tight outline-none rounded px-1 -mx-1 hover:bg-claude-sidebar focus:bg-claude-sidebar transition-colors cursor-text" title="Click to rename project">Project</h1>
+
+            <div class="flex items-center gap-1.5">
+              <!-- Pin Button -->
+              <button id="pin-project-btn" onclick="togglePinProject()" title="Pin project" class="p-1.5 rounded-lg text-claude-text hover:bg-claude-hover transition-colors">
+                <svg id="pin-icon" class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M9.828.722a.5.5 0 0 1 .354.146l4.95 4.95a.5.5 0 0 1 0 .707c-.48.48-1.072.588-1.503.588-.177 0-.335-.018-.46-.039l-3.134 3.134a5.927 5.927 0 0 1 .16 1.013c.046.702-.032 1.687-.72 2.375a.5.5 0 0 1-.707 0l-2.829-2.828-3.182 3.182c-.195.195-1.219.902-1.414.707-.195-.195.512-1.22.707-1.414l3.182-3.182-2.828-2.829a.5.5 0 0 1 0-.707c.688-.688 1.673-.767 2.375-.72a5.922 5.922 0 0 1 1.013.16l3.134-3.133a2.772 2.772 0 0 1-.04-.461c0-.43.108-1.022.589-1.503a.5.5 0 0 1 .353-.146z"/>
+                </svg>
+              </button>
+
+              <!-- More Options (...) -->
+              <div class="relative">
+                <button onclick="toggleProjectMenu()" title="More options" class="p-1.5 rounded-lg text-claude-text hover:bg-claude-hover transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
+                    <circle cx="3.2" cy="8" r="1.2" />
+                    <circle cx="8" cy="8" r="1.2" />
+                    <circle cx="12.8" cy="8" r="1.2" />
+                  </svg>
+                </button>
+                <div id="project-menu" class="hidden absolute right-0 mt-1 w-44 bg-white border border-claude-border rounded-xl shadow-lg py-1 z-20 text-[12.5px]">
+                  <button onclick="focusRenameProject()" class="w-full text-left px-3 py-1.5 hover:bg-claude-hover text-claude-text">Rename project</button>
+                  <button onclick="openModal('instructions')" class="w-full text-left px-3 py-1.5 hover:bg-claude-hover text-claude-text">Edit instructions</button>
+                  <button onclick="resetToProjectEmpty()" class="w-full text-left px-3 py-1.5 hover:bg-claude-hover text-red-600">Clear conversation</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TWO-COLUMN BODY GRID -->
+          <div class="grid grid-cols-1 lg:grid-cols-[1fr_296px] gap-7 items-start">
+
+            <!-- LEFT / CENTER COLUMN: Prompt Box & Empty State -->
+            <div class="flex flex-col min-w-0">
+              
+              <!-- Prompt Composer Card -->
+              <div id="composer-box" class="bg-white border border-claude-borderStrong rounded-[16px] shadow-prompt focus-within:shadow-prompt-focus focus-within:border-[#C5C3BB] transition-all duration-150 px-3.5 pt-3 pb-2.5">
+                
+                <!-- Slash Skills Suggestion Popover -->
+                <div id="skills-menu" class="hidden mb-2 p-1.5 bg-claude-sidebar border border-claude-border rounded-xl text-[12.5px]">
+                  <div class="px-2 py-1 text-[11px] font-medium text-claude-muted">Project Skills</div>
+                  <button onclick="applySkill('/summarize ')" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                    <span class="font-medium text-claude-text">/summarize</span>
+                    <span class="text-claude-muted text-[11.5px]">Summarize project context</span>
+                  </button>
+                  <button onclick="applySkill('/draft ')" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                    <span class="font-medium text-claude-text">/draft</span>
+                    <span class="text-claude-muted text-[11.5px]">Create structured document</span>
+                  </button>
+                  <button onclick="applySkill('/analyze ')" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                    <span class="font-medium text-claude-text">/analyze</span>
+                    <span class="text-claude-muted text-[11.5px]">Deep reasoning on knowledge base</span>
+                  </button>
+                </div>
+
+                <!-- Textarea Input -->
+                <textarea
+                  id="prompt-input"
+                  rows="2"
+                  placeholder="Type / for skills"
+                  oninput="handlePromptInput(this)"
+                  onkeydown="handlePromptKeydown(event)"
+                  class="w-full resize-none border-0 bg-transparent text-[14px] leading-[1.45] text-claude-text placeholder-[#9C9A94] font-normal select-text"
+                ></textarea>
+
+                <!-- Bottom Controls Bar -->
+                <div class="flex items-center justify-between mt-1.5 pt-0.5 gap-2">
+                  
+                  <!-- Left Controls: + Button & Chat / Cowork Segmented Pill -->
+                  <div class="flex items-center gap-2">
+                    <!-- Attachment + Button -->
+                    <button onclick="triggerContextFileUpload()" title="Add content to prompt" class="w-7 h-7 rounded-lg flex items-center justify-center text-claude-muted hover:text-claude-text hover:bg-claude-hover transition-colors">
+                      <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <path d="M8 3v10M3 8h10" />
+                      </svg>
+                    </button>
+
+                    <!-- Segmented Toggle: Chat | Cowork -->
+                    <div class="inline-flex items-center bg-claude-pillBg p-[2px] rounded-lg border border-[#ECEAE4]">
+                      <button
+                        id="mode-chat-btn"
+                        onclick="setWorkspaceMode('chat')"
+                        class="px-2.5 py-[3px] rounded-[6px] text-[12px] font-medium bg-claude-pillActive text-claude-text shadow-pill transition-all"
+                      >
+                        Chat
+                      </button>
+                      <button
+                        id="mode-cowork-btn"
+                        onclick="setWorkspaceMode('cowork')"
+                        class="px-2.5 py-[3px] rounded-[6px] text-[12px] font-medium text-claude-muted hover:text-claude-text transition-all"
+                      >
+                        Cowork
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Right Controls: Model Selector, Mic, Voice Waveform / Send -->
+                  <div class="flex items-center gap-1.5">
+                    
+                    <!-- Model Dropdown -->
+                    <div class="relative">
+                      <button onclick="toggleModelDropdown('model-dropdown')" class="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-claude-hover transition-colors text-[12px]">
+                        <span id="selected-model-name" class="font-medium text-[#2E2D29]">Haiku 5.5</span>
+                        <span id="selected-model-effort" class="text-claude-muted font-normal">Medium</span>
+                        <svg class="w-3 h-3 text-claude-muted ml-0.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="3 4.5 6 7.5 9 4.5" />
+                        </svg>
+                      </button>
+
+                      <!-- Model Selector Popover -->
+                      <div id="model-dropdown" class="hidden absolute right-0 mt-1.5 w-64 bg-white border border-claude-border rounded-xl shadow-lg p-1.5 z-30 text-[12.5px]">
+                        <div class="px-2 py-1 text-[11px] font-medium text-claude-muted">Select model</div>
+                        <div class="max-h-[260px] overflow-y-auto space-y-0.5 pr-0.5">
+                          <button onclick="selectModel('Haiku 5.5', 'Medium')" data-model="Haiku 5.5" class="model-option w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">Haiku 5.5 <span class="text-claude-muted font-normal">Medium</span></div>
+                              <div class="text-[11px] text-claude-muted">Fastest for everyday project tasks</div>
+                            </div>
+                            <span class="model-check text-claude-accent font-semibold">✓</span>
+                          </button>
+                          <button onclick="selectModel('Sonnet 5.5', 'High')" data-model="Sonnet 5.5" class="model-option w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">Sonnet 5.5 <span class="text-claude-muted font-normal">High</span></div>
+                              <div class="text-[11px] text-claude-muted">Balanced intelligence and speed</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+                          <button onclick="selectModel('Opus 5.5', 'Max')" data-model="Opus 5.5" class="model-option w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">Opus 5.5 <span class="text-claude-muted font-normal">Max</span></div>
+                              <div class="text-[11px] text-claude-muted">Deepest reasoning & complex synthesis</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+
+                          <div class="my-1 border-t border-claude-border"></div>
+                          <div class="px-2 py-1 text-[10.5px] font-medium text-claude-subtle uppercase tracking-wider">External & Custom Models</div>
+
+                          <button onclick="selectModel('ChatGPT', 'Auto')" data-model="ChatGPT" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">ChatGPT <span class="text-claude-muted font-normal">Auto</span></div>
+                              <div class="text-[11px] text-claude-muted">OpenAI general reasoning model</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+                          <button onclick="selectModel('Astra 6', 'High')" data-model="Astra 6" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">Astra 6 <span class="text-claude-muted font-normal">High</span></div>
+                              <div class="text-[11px] text-claude-muted">Next-gen multi-step synthesis</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+                          <button onclick="selectModel('5.6 Luna', 'Medium')" data-model="5.6 Luna" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">5.6 Luna <span class="text-claude-muted font-normal">Medium</span></div>
+                              <div class="text-[11px] text-claude-muted">Creative & long-context drafting</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+                          <button onclick="selectModel('Gemini', 'Pro')" data-model="Gemini" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">Gemini <span class="text-claude-muted font-normal">Pro</span></div>
+                              <div class="text-[11px] text-claude-muted">Google multimodal & grounded intelligence</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+                          <button onclick="selectModel('Grok', 'Fast')" data-model="Grok" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">Grok <span class="text-claude-muted font-normal">Fast</span></div>
+                              <div class="text-[11px] text-claude-muted">xAI real-time & direct analysis</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+                          <button onclick="selectModel('Z.AI', 'Standard')" data-model="Z.AI" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">Z.AI <span class="text-claude-muted font-normal">Standard</span></div>
+                              <div class="text-[11px] text-claude-muted">Zero-latency adaptive assistant</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+                          <button onclick="selectModel('DeepSeek', 'R1')" data-model="DeepSeek" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">DeepSeek <span class="text-claude-muted font-normal">R1</span></div>
+                              <div class="text-[11px] text-claude-muted">Deep chain-of-thought code & math</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+                          <button onclick="selectModel('000 labs', 'Experimental')" data-model="000 labs" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                            <div>
+                              <div class="font-medium text-claude-text">000 labs <span class="text-claude-muted font-normal">Experimental</span></div>
+                              <div class="text-[11px] text-claude-muted">Frontier research preview model</div>
+                            </div>
+                            <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                          </button>
+                        </div>
+
+                        <!-- Add Your Own API Key Footer Action -->
+                        <div class="mt-1.5 pt-1.5 border-t border-claude-border">
+                          <button onclick="openModal('apikey')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left text-claude-text font-medium transition-colors">
+                            <div class="flex items-center gap-2">
+                              <svg class="w-3.5 h-3.5 text-claude-muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="5.5" cy="10.5" r="2.8" />
+                                <path d="M7.6 8.4L13.5 2.5" />
+                                <path d="M11.5 4.5l1.5 1.5" />
+                                <path d="M13 3l1.2 1.2" />
+                              </svg>
+                              <span>Add your own API key</span>
+                            </div>
+                            <span class="api-key-status-badge hidden text-[10.5px] font-medium px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Microphone Button -->
+                    <button onclick="toggleVoiceDictation()" id="mic-btn" title="Voice input" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#3D3C38] hover:bg-claude-hover transition-colors">
+                      <svg class="w-[15px] h-[15px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="2" width="4" height="7.2" rx="2" />
+                        <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0" />
+                        <line x1="8" y1="12" x2="8" y2="14.2" />
+                      </svg>
+                    </button>
+
+                    <!-- Voice Mode Waveform / Send Button -->
+                    <button
+                      id="action-submit-btn"
+                      onclick="handlePrimaryPromptAction()"
+                      title="Use voice mode or send message"
+                      class="w-7 h-7 rounded-lg flex items-center justify-center text-[#3D3C38] hover:bg-claude-hover transition-all"
+                    >
+                      <!-- Waveform Icon (Default when input is empty) -->
+                      <svg id="waveform-icon" class="w-[15px] h-[15px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                        <line x1="2.5" y1="6.5" x2="2.5" y2="9.5" />
+                        <line x1="5.2" y1="4" x2="5.2" y2="12" />
+                        <line x1="8" y1="2.5" x2="8" y2="13.5" />
+                        <line x1="10.8" y1="4.8" x2="10.8" y2="11.2" />
+                        <line x1="13.5" y1="6.8" x2="13.5" y2="9.2" />
+                      </svg>
+                      <!-- Send Arrow Icon (Shown when user types text) -->
+                      <svg id="send-icon" class="w-[14px] h-[14px] hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 12.5V3.5" />
+                        <polyline points="4 7.5 8 3.5 12 7.5" />
+                      </svg>
+                    </button>
+
+                  </div>
+                </div>
+              </div>
+
+              <!-- Empty State Center Callout (Exact match to screenshot) -->
+              <div id="empty-state" class="flex flex-col items-center justify-center text-center pt-14 pb-10 px-4">
+                <!-- Speech Bubble Outline Icon -->
+                <div class="text-claude-muted mb-3">
+                  <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                </div>
+                <p class="text-[12.5px] text-claude-muted font-normal leading-relaxed max-w-md">
+                  Claude references the same knowledge every time you talk to it in this project.
+                </p>
+              </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Unified Project Knowledge Card -->
+            <aside id="overview-knowledge-card" class="w-full bg-white border border-claude-border rounded-[16px] overflow-hidden">
+              
+              <!-- Section 1: Instructions -->
+              <div class="p-4 border-b border-claude-border">
+                <div class="flex items-center justify-between mb-1">
+                  <h2 class="text-[13px] font-medium text-claude-text">Instructions</h2>
+                  <button onclick="openModal('instructions')" title="Add instructions" class="w-6 h-6 rounded-md flex items-center justify-center text-claude-muted hover:text-claude-text hover:bg-claude-hover transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                      <path d="M8 3v10M3 8h10" />
+                    </svg>
+                  </button>
+                </div>
+                <p id="instructions-preview" onclick="openModal('instructions')" class="text-[12px] text-claude-muted leading-[1.45] cursor-pointer hover:text-claude-text transition-colors">
+                  Add instructions to tailor Claude's responses
+                </p>
+              </div>
+
+              <!-- Section 2: Memory -->
+              <div class="p-4 border-b border-claude-border">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-[13px] font-medium text-claude-text">Memory</h2>
+                    <!-- Lock + Only you badge -->
+                    <span class="inline-flex items-center gap-1 px-2 py-[2px] rounded-md border border-claude-border bg-white text-[11px] font-medium text-[#4A4945]">
+                      <svg class="w-2.5 h-2.5 text-claude-muted" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.5" y="5.5" width="7" height="5" rx="1" />
+                        <path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" />
+                      </svg>
+                      <span>Only you</span>
+                    </span>
+                  </div>
+                  <button onclick="openModal('memory')" class="text-[12px] font-medium text-claude-text hover:underline shrink-0">
+                    View memory
+                  </button>
+                </div>
+                <p id="memory-preview" class="text-[12px] text-claude-muted leading-[1.45]">
+                  Project memory will show here after a few chats.
+                </p>
+              </div>
+
+              <!-- Section 3: Context -->
+              <div class="p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-[13px] font-medium text-claude-text">Context</h2>
+                  <button onclick="openModal('context')" title="Add context" class="w-6 h-6 rounded-md flex items-center justify-center text-claude-muted hover:text-claude-text hover:bg-claude-hover transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                      <path d="M8 3v10M3 8h10" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Context Dropzone / Empty Card -->
+                <div
+                  id="context-dropzone"
+                  onclick="openModal('context')"
+                  ondragover="handleDragOver(event)"
+                  ondragleave="handleDragLeave(event)"
+                  ondrop="handleFileDrop(event)"
+                  class="bg-claude-cardInner hover:bg-[#F2F0EB] border border-transparent hover:border-claude-border rounded-xl px-4 py-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all"
+                >
+                  <!-- Custom Layered Document Cards Illustration (Matching Screenshot) -->
+                  <div class="mb-3">
+                    <svg width="76" height="44" viewBox="0 0 76 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <!-- Back right tilted dashed card -->
+                      <rect x="47" y="10" width="20" height="24" rx="3" transform="rotate(6 47 10)" fill="#EFECE4" stroke="#D8D4C8" stroke-width="1" stroke-dasharray="2 2" />
+                      <!-- Left card -->
+                      <rect x="9" y="12" width="18" height="22" rx="2.5" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1" />
+                      <line x1="12.5" y1="16.5" x2="23.5" y2="16.5" stroke="#D5D2C8" stroke-width="1.2" stroke-linecap="round" />
+                      <line x1="12.5" y1="20" x2="21.5" y2="20" stroke="#E2DFD7" stroke-width="1.2" stroke-linecap="round" />
+                      <line x1="12.5" y1="23.5" x2="23" y2="23.5" stroke="#E2DFD7" stroke-width="1.2" stroke-linecap="round" />
+                      <line x1="12.5" y1="27" x2="19" y2="27" stroke="#E2DFD7" stroke-width="1.2" stroke-linecap="round" />
+                      <!-- Middle card -->
+                      <rect x="29" y="12" width="18" height="22" rx="2.5" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1" />
+                      <line x1="32.5" y1="16.5" x2="43.5" y2="16.5" stroke="#D5D2C8" stroke-width="1.2" stroke-linecap="round" />
+                      <line x1="32.5" y1="20" x2="41.5" y2="20" stroke="#E2DFD7" stroke-width="1.2" stroke-linecap="round" />
+                      <line x1="32.5" y1="23.5" x2="43" y2="23.5" stroke="#E2DFD7" stroke-width="1.2" stroke-linecap="round" />
+                      <line x1="32.5" y1="27" x2="39" y2="27" stroke="#E2DFD7" stroke-width="1.2" stroke-linecap="round" />
+                      <!-- Front elevated card with + badge -->
+                      <g transform="rotate(-5 43 7)">
+                        <rect x="43" y="7" width="19" height="23" rx="3" fill="#FFFFFF" stroke="#D4D1C7" stroke-width="1.1" />
+                        <line x1="46.5" y1="12" x2="58" y2="12" stroke="#D5D2C8" stroke-width="1.2" stroke-linecap="round" />
+                        <line x1="46.5" y1="15.5" x2="56" y2="15.5" stroke="#E2DFD7" stroke-width="1.2" stroke-linecap="round" />
+                        <line x1="46.5" y1="19" x2="54" y2="19" stroke="#E2DFD7" stroke-width="1.2" stroke-linecap="round" />
+                        <!-- Small + square badge -->
+                        <rect x="49" y="21.5" width="7" height="7" rx="1.5" fill="#F7F6F2" stroke="#CFCBC0" stroke-width="0.9" />
+                        <path d="M52.5 23.5v3M51 25h3" stroke="#8C8A84" stroke-width="1" stroke-linecap="round" />
+                      </g>
+                    </svg>
+                  </div>
+
+                  <p class="text-[11.5px] text-claude-muted leading-[1.45] max-w-[195px]">
+                    Add PDFs, documents, or other text to reference in this project.
+                  </p>
+                </div>
+
+                <!-- Added Context Items List (Hidden when empty) -->
+                <div id="context-items-list" class="hidden mt-2.5 space-y-1.5"></div>
+              </div>
+
+            </aside>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: FULL REGULAR CLAUDE CHAT VIEW (Inside the Project once user submits a prompt) -->
+      <div id="project-chat-view" class="hidden flex-1 flex h-full overflow-hidden relative">
+        
+        <!-- Center Scrollable Conversation Column -->
+        <div class="flex-1 flex flex-col h-full min-w-0 relative">
+          
+          <!-- Scrollable Messages Stream -->
+          <div id="chat-scroll-container" onscroll="handleChatScroll()" class="flex-1 overflow-y-auto px-4 sm:px-8 pt-6 pb-8">
+            <div id="chat-thread" class="max-w-[680px] mx-auto w-full space-y-6 select-text"></div>
+          </div>
+
+          <!-- Sticky Bottom Composer Area (Exact match to Screenshot 2) -->
+          <div class="shrink-0 bg-gradient-to-t from-white via-white to-white/95 pt-1 pb-2.5 px-4 sm:px-8 relative">
+            
+            <!-- Floating Scroll-to-Bottom Button -->
+            <button
+              id="scroll-bottom-btn"
+              onclick="scrollToBottom()"
+              title="Scroll to bottom"
+              class="hidden absolute -top-9 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border border-claude-border shadow-md flex items-center justify-center text-claude-text hover:bg-claude-hover transition-all z-20"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3.5v9" />
+                <polyline points="4.5 9 8 12.5 11.5 9" />
+              </svg>
+            </button>
+
+            <div class="max-w-[680px] mx-auto w-full">
+              <!-- Bottom Chat Input Box -->
+              <div class="bg-white border border-claude-borderStrong rounded-[16px] shadow-prompt focus-within:shadow-prompt-focus focus-within:border-[#C5C3BB] transition-all px-3 py-2 flex items-end gap-2">
+                
+                <!-- Left + Attachment Button -->
+                <button onclick="triggerContextFileUpload()" title="Add content" class="w-7 h-7 rounded-lg flex items-center justify-center text-claude-muted hover:text-claude-text hover:bg-claude-hover transition-colors shrink-0 mb-0.5">
+                  <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M8 3v10M3 8h10" />
+                  </svg>
+                </button>
+
+                <!-- Chat Textarea -->
+                <textarea
+                  id="chat-prompt-input"
+                  rows="1"
+                  placeholder="Write a message..."
+                  oninput="handleChatPromptInput(this)"
+                  onkeydown="handleChatPromptKeydown(event)"
+                  class="flex-1 resize-none border-0 bg-transparent text-[14px] leading-[1.45] text-claude-text placeholder-[#9C9A94] font-normal py-1 max-h-[180px] select-text"
+                ></textarea>
+
+                <!-- Right Controls: Mic & Voice Waveform / Send -->
+                <div class="flex items-center gap-1 shrink-0 mb-0.5">
+                  <button onclick="toggleVoiceDictation('chat-prompt-input')" title="Voice input" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#3D3C38] hover:bg-claude-hover transition-colors">
+                    <svg class="w-[15px] h-[15px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="6" y="2" width="4" height="7.2" rx="2" />
+                      <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0" />
+                      <line x1="8" y1="12" x2="8" y2="14.2" />
+                    </svg>
+                  </button>
+
+                  <button
+                    id="chat-action-submit-btn"
+                    onclick="handleChatPrimaryAction()"
+                    title="Send message"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center text-[#3D3C38] hover:bg-claude-hover transition-all"
+                  >
+                    <svg id="chat-waveform-icon" class="w-[15px] h-[15px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                      <line x1="2.5" y1="6.5" x2="2.5" y2="9.5" />
+                      <line x1="5.2" y1="4" x2="5.2" y2="12" />
+                      <line x1="8" y1="2.5" x2="8" y2="13.5" />
+                      <line x1="10.8" y1="4.8" x2="10.8" y2="11.2" />
+                      <line x1="13.5" y1="6.8" x2="13.5" y2="9.2" />
+                    </svg>
+                    <svg id="chat-send-icon" class="w-[14px] h-[14px] hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M8 12.5V3.5" />
+                      <polyline points="4 7.5 8 3.5 12 7.5" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Footer Sub-bar: Disclaimer on Left + Model Selector on Right -->
+              <div class="flex items-center justify-between mt-1.5 px-1 text-[11px] text-claude-muted">
+                <span>Claude is AI and can make mistakes. Please double-check responses.</span>
+                
+                <!-- Bottom-Right Model Dropdown -->
+                <div class="relative">
+                  <button onclick="toggleModelDropdown('chat-model-dropdown')" class="flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-claude-hover transition-colors text-[11.5px]">
+                    <span id="chat-selected-model-name" class="font-medium text-[#2E2D29]">Haiku 5.5</span>
+                    <span id="chat-selected-model-effort" class="text-claude-muted font-normal">Medium</span>
+                    <svg class="w-2.5 h-2.5 text-claude-muted ml-0.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 4.5 6 7.5 9 4.5" />
+                    </svg>
+                  </button>
+
+                  <!-- Upward Popover Model Selector -->
+                  <div id="chat-model-dropdown" class="hidden absolute right-0 bottom-full mb-1.5 w-64 bg-white border border-claude-border rounded-xl shadow-lg p-1.5 z-30 text-[12.5px]">
+                    <div class="px-2 py-1 text-[11px] font-medium text-claude-muted">Select model</div>
+                    <div class="max-h-[240px] overflow-y-auto space-y-0.5 pr-0.5">
+                      <button onclick="selectModel('Haiku 5.5', 'Medium')" data-model="Haiku 5.5" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div>
+                          <div class="font-medium text-claude-text">Haiku 5.5 <span class="text-claude-muted font-normal">Medium</span></div>
+                        </div>
+                        <span class="model-check text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <button onclick="selectModel('Sonnet 5.5', 'High')" data-model="Sonnet 5.5" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div>
+                          <div class="font-medium text-claude-text">Sonnet 5.5 <span class="text-claude-muted font-normal">High</span></div>
+                        </div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <button onclick="selectModel('Opus 5.5', 'Max')" data-model="Opus 5.5" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div>
+                          <div class="font-medium text-claude-text">Opus 5.5 <span class="text-claude-muted font-normal">Max</span></div>
+                        </div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <div class="my-1 border-t border-claude-border"></div>
+                      <button onclick="selectModel('ChatGPT', 'Auto')" data-model="ChatGPT" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div class="font-medium text-claude-text">ChatGPT <span class="text-claude-muted font-normal">Auto</span></div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <button onclick="selectModel('Astra 6', 'High')" data-model="Astra 6" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div class="font-medium text-claude-text">Astra 6 <span class="text-claude-muted font-normal">High</span></div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <button onclick="selectModel('5.6 Luna', 'Medium')" data-model="5.6 Luna" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div class="font-medium text-claude-text">5.6 Luna <span class="text-claude-muted font-normal">Medium</span></div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <button onclick="selectModel('Gemini', 'Pro')" data-model="Gemini" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div class="font-medium text-claude-text">Gemini <span class="text-claude-muted font-normal">Pro</span></div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <button onclick="selectModel('Grok', 'Fast')" data-model="Grok" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div class="font-medium text-claude-text">Grok <span class="text-claude-muted font-normal">Fast</span></div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <button onclick="selectModel('Z.AI', 'Standard')" data-model="Z.AI" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div class="font-medium text-claude-text">Z.AI <span class="text-claude-muted font-normal">Standard</span></div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <button onclick="selectModel('DeepSeek', 'R1')" data-model="DeepSeek" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div class="font-medium text-claude-text">DeepSeek <span class="text-claude-muted font-normal">R1</span></div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                      <button onclick="selectModel('000 labs', 'Experimental')" data-model="000 labs" class="model-option w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left">
+                        <div class="font-medium text-claude-text">000 labs <span class="text-claude-muted font-normal">Experimental</span></div>
+                        <span class="model-check hidden text-claude-accent font-semibold">✓</span>
+                      </button>
+                    </div>
+                    <div class="mt-1.5 pt-1.5 border-t border-claude-border">
+                      <button onclick="openModal('apikey')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-claude-hover text-left text-claude-text font-medium transition-colors">
+                        <div class="flex items-center gap-2">
+                          <svg class="w-3.5 h-3.5 text-claude-muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="5.5" cy="10.5" r="2.8" />
+                            <path d="M7.6 8.4L13.5 2.5" />
+                            <path d="M11.5 4.5l1.5 1.5" />
+                            <path d="M13 3l1.2 1.2" />
+                          </svg>
+                          <span>Add your own API key</span>
+                        </div>
+                        <span class="api-key-status-badge hidden text-[10.5px] font-medium px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Collapsible Right Drawer for Project Knowledge inside Active Chat -->
+        <aside id="chat-context-drawer" class="hidden w-[290px] shrink-0 border-l border-claude-border bg-claude-sidebar/60 p-4 overflow-y-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[13px] font-medium text-claude-text">Project Knowledge</h3>
+            <button onclick="toggleChatContextDrawer()" class="text-claude-muted hover:text-claude-text p-1 rounded">✕</button>
+          </div>
+          <div class="p-3 rounded-xl bg-white border border-claude-border">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[12px] font-medium text-claude-text">Instructions</span>
+              <button onclick="openModal('instructions')" class="text-[11px] text-claude-muted hover:text-claude-text">Edit</button>
+            </div>
+            <p id="drawer-instructions-text" class="text-[11.5px] text-claude-muted">No custom instructions set.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-white border border-claude-border">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[12px] font-medium text-claude-text">Context files</span>
+              <button onclick="openModal('context')" class="text-[11px] text-claude-muted hover:text-claude-text">+ Add</button>
+            </div>
+            <p id="drawer-context-count" class="text-[11.5px] text-claude-muted">0 files attached to project</p>
+          </div>
+        </aside>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Hidden File Input -->
+  <input type="file" id="hidden-file-input" class="hidden" multiple accept=".txt,.md,.pdf,.csv,.json,.js,.py,.html" onchange="handleFileInputChange(event)" />
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-overlay" onclick="closeModal(event)" class="hidden fixed inset-0 bg-black/25 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white border border-claude-border rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-claude-border flex items-center justify-between">
+        <h3 id="modal-title" class="font-serif text-[19px] font-medium text-claude-text">Project Instructions</h3>
+        <button onclick="closeModal()" class="text-claude-muted hover:text-claude-text p-1 rounded-lg hover:bg-claude-hover transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-body" class="p-5 text-[13px]"></div>
+
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#1C1B18] text-white text-[12.5px] px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    Notification
+  </div>
+
+  <script>
+    // Application State
+    const state = {
+      projectName: 'Project',
+      isPinned: false,
+      mode: 'chat', // 'chat' | 'cowork'
+      model: 'Haiku 5.5',
+      effort: 'Medium',
+      customApiKeys: {}, // { providerName: apiKey }
+      instructions: '',
+      memoryItems: [],
+      contextFiles: [],
+      messages: [],
+      isGenerating: false,
+      sidebarCollapsedDesktop: false
+    };
+
+    const promptInput = document.getElementById('prompt-input');
+    const chatPromptInput = document.getElementById('chat-prompt-input');
+    const waveformIcon = document.getElementById('waveform-icon');
+    const sendIcon = document.getElementById('send-icon');
+    const actionSubmitBtn = document.getElementById('action-submit-btn');
+    const chatThreadEl = document.getElementById('chat-thread');
+
+    // Switch between Project Overview View and Full Regular Chat View
+    function setActiveProjectView(viewMode) {
+      const overviewView = document.getElementById('project-overview-view');
+      const chatView = document.getElementById('project-chat-view');
+      const overviewBreadcrumb = document.getElementById('overview-breadcrumb');
+      const chatBreadcrumb = document.getElementById('chat-breadcrumb');
+      const freePlanPill = document.getElementById('header-free-plan-pill');
+      const chatActions = document.getElementById('header-chat-actions');
+
+      if (viewMode === 'chat') {
+        overviewView.classList.add('hidden');
+        chatView.classList.remove('hidden');
+        overviewBreadcrumb.classList.add('hidden');
+        chatBreadcrumb.classList.remove('hidden');
+        freePlanPill.classList.remove('hidden');
+        chatActions.classList.remove('hidden');
+        document.getElementById('chat-breadcrumb-project').textContent = state.projectName;
+      } else {
+        chatView.classList.add('hidden');
+        overviewView.classList.remove('hidden');
+        chatBreadcrumb.classList.add('hidden');
+        overviewBreadcrumb.classList.remove('hidden');
+        freePlanPill.classList.add('hidden');
+        chatActions.classList.add('hidden');
+      }
+    }
+
+    function toggleChatContextDrawer() {
+      const drawer = document.getElementById('chat-context-drawer');
+      drawer.classList.toggle('hidden');
+      document.getElementById('drawer-instructions-text').textContent = state.instructions || 'No custom instructions set.';
+      document.getElementById('drawer-context-count').textContent = `${state.contextFiles.length} file${state.contextFiles.length === 1 ? '' : 's'} attached to project`;
+    }
+
+    function shareCurrentChat() {
+      const shareText = state.messages.map(m => `${m.role === 'user' ? 'User' : 'Claude'}: ${m.content}`).join('\n\n');
+      const tempInput = document.createElement('textarea');
+      tempInput.value = shareText || `Claude Project: ${state.projectName}`;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Conversation link & transcript copied to clipboard');
+    }
+
+    // Toggle Mobile Sidebar
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    // Toggle Desktop Sidebar
+    function toggleDesktopSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const reopenBtn = document.getElementById('reopen-sidebar-btn');
+      state.sidebarCollapsedDesktop = !state.sidebarCollapsedDesktop;
+      if (state.sidebarCollapsedDesktop) {
+        sidebar.classList.add('lg:hidden');
+        reopenBtn.classList.remove('hidden');
+      } else {
+        sidebar.classList.remove('lg:hidden');
+        reopenBtn.classList.add('hidden');
+      }
+    }
+
+    // Collapsible Sidebar Sections
+    function toggleSection(listId, chevronId) {
+      const list = document.getElementById(listId);
+      const chevron = document.getElementById(chevronId);
+      const isHidden = list.classList.contains('hidden');
+      if (isHidden) {
+        list.classList.remove('hidden');
+        chevron.style.transform = 'rotate(90deg)';
+      } else {
+        list.classList.add('hidden');
+        chevron.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // Sync Editable Project Title
+    function syncProjectTitle(el) {
+      const val = el.textContent.trim() || 'Project';
+      el.textContent = val;
+      state.projectName = val;
+      document.getElementById('breadcrumb-project-name').textContent = val;
+      document.getElementById('chat-breadcrumb-project').textContent = val;
+    }
+
+    function focusRenameProject() {
+      document.getElementById('project-menu').classList.add('hidden');
+      const titleEl = document.getElementById('project-title');
+      titleEl.focus();
+      document.execCommand('selectAll', false, null);
+    }
+
+    // Pin Project Toggle
+    function togglePinProject() {
+      state.isPinned = !state.isPinned;
+      const btn = document.getElementById('pin-project-btn');
+      const pinnedList = document.getElementById('pinned-list');
+      if (state.isPinned) {
+        btn.classList.add('text-claude-accent');
+        pinnedList.innerHTML = `<button onclick="resetToProjectEmpty()" class="w-full text-left px-2 py-1 rounded-md hover:bg-claude-hover text-[12px] text-claude-text truncate">${escapeHtml(state.projectName)}</button>`;
+        showToast('Pinned project to sidebar');
+      } else {
+        btn.classList.remove('text-claude-accent');
+        pinnedList.innerHTML = `<p class="text-[11.5px] text-claude-subtle py-1">No pinned items</p>`;
+        showToast('Unpinned project');
+      }
+    }
+
+    function toggleProjectMenu() {
+      document.getElementById('project-menu').classList.toggle('hidden');
+    }
+
+    // Mode Toggle: Chat vs Cowork
+    function setWorkspaceMode(mode) {
+      state.mode = mode;
+      const chatBtn = document.getElementById('mode-chat-btn');
+      const coworkBtn = document.getElementById('mode-cowork-btn');
+      if (mode === 'chat') {
+        chatBtn.className = 'px-2.5 py-[3px] rounded-[6px] text-[12px] font-medium bg-claude-pillActive text-claude-text shadow-pill transition-all';
+        coworkBtn.className = 'px-2.5 py-[3px] rounded-[6px] text-[12px] font-medium text-claude-muted hover:text-claude-text transition-all';
+        promptInput.placeholder = 'Type / for skills';
+      } else {
+        coworkBtn.className = 'px-2.5 py-[3px] rounded-[6px] text-[12px] font-medium bg-claude-pillActive text-claude-text shadow-pill transition-all';
+        chatBtn.className = 'px-2.5 py-[3px] rounded-[6px] text-[12px] font-medium text-claude-muted hover:text-claude-text transition-all';
+        promptInput.placeholder = 'Assign a task or collaborate with Claude...';
+      }
+    }
+
+    // Model Dropdown
+    function toggleModelDropdown(dropdownId = 'model-dropdown') {
+      const target = document.getElementById(dropdownId);
+      if (!target) return;
+      const isHidden = target.classList.contains('hidden');
+      document.getElementById('model-dropdown')?.classList.add('hidden');
+      document.getElementById('chat-model-dropdown')?.classList.add('hidden');
+      if (isHidden) target.classList.remove('hidden');
+    }
+
+    function selectModel(name, effort) {
+      state.model = name;
+      state.effort = effort;
+      document.getElementById('selected-model-name').textContent = name;
+      document.getElementById('selected-model-effort').textContent = effort;
+      document.getElementById('chat-selected-model-name').textContent = name;
+      document.getElementById('chat-selected-model-effort').textContent = effort;
+
+      // Update checkmarks dynamically across all model options
+      document.querySelectorAll('.model-option').forEach(btn => {
+        const check = btn.querySelector('.model-check');
+        if (btn.getAttribute('data-model') === name) {
+          check.classList.remove('hidden');
+        } else {
+          check.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('model-dropdown')?.classList.add('hidden');
+      document.getElementById('chat-model-dropdown')?.classList.add('hidden');
+    }
+
+    // Prompt Input Handling (Overview Composer)
+    function handlePromptInput(el) {
+      // Auto-expand textarea
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+
+      const text = el.value;
+      const skillsMenu = document.getElementById('skills-menu');
+
+      // Show slash skills popover when user starts typing '/'
+      if (text.trim() === '/') {
+        skillsMenu.classList.remove('hidden');
+      } else {
+        skillsMenu.classList.add('hidden');
+      }
+
+      // Swap waveform icon for send arrow when input has text
+      if (text.trim().length > 0) {
+        waveformIcon.classList.add('hidden');
+        sendIcon.classList.remove('hidden');
+        actionSubmitBtn.classList.add('bg-claude-accent', 'text-white', 'hover:bg-[#C66647]');
+        actionSubmitBtn.classList.remove('text-[#3D3C38]', 'hover:bg-claude-hover');
+      } else {
+        waveformIcon.classList.remove('hidden');
+        sendIcon.classList.add('hidden');
+        actionSubmitBtn.classList.remove('bg-claude-accent', 'text-white', 'hover:bg-[#C66647]');
+        actionSubmitBtn.classList.add('text-[#3D3C38]', 'hover:bg-claude-hover');
+      }
+    }
+
+    // Prompt Input Handling (Active Chat Sticky Bottom Composer)
+    function handleChatPromptInput(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 180) + 'px';
+
+      const chatWaveform = document.getElementById('chat-waveform-icon');
+      const chatSend = document.getElementById('chat-send-icon');
+      const chatBtn = document.getElementById('chat-action-submit-btn');
+
+      if (el.value.trim().length > 0) {
+        chatWaveform.classList.add('hidden');
+        chatSend.classList.remove('hidden');
+        chatBtn.classList.add('bg-claude-accent', 'text-white', 'hover:bg-[#C66647]');
+        chatBtn.classList.remove('text-[#3D3C38]', 'hover:bg-claude-hover');
+      } else {
+        chatWaveform.classList.remove('hidden');
+        chatSend.classList.add('hidden');
+        chatBtn.classList.remove('bg-claude-accent', 'text-white', 'hover:bg-[#C66647]');
+        chatBtn.classList.add('text-[#3D3C38]', 'hover:bg-claude-hover');
+      }
+    }
+
+    function applySkill(prefix) {
+      promptInput.value = prefix;
+      document.getElementById('skills-menu').classList.add('hidden');
+      handlePromptInput(promptInput);
+      promptInput.focus();
+    }
+
+    function handlePromptKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (promptInput.value.trim()) {
+          sendMessage(promptInput.value);
+        }
+      }
+    }
+
+    function handleChatPromptKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (chatPromptInput.value.trim()) {
+          sendMessage(chatPromptInput.value);
+        }
+      }
+    }
+
+    function handlePrimaryPromptAction() {
+      if (promptInput.value.trim().length > 0) {
+        sendMessage(promptInput.value);
+      } else {
+        showToast('Voice conversation mode ready — start speaking or type a prompt.');
+      }
+    }
+
+    function handleChatPrimaryAction() {
+      if (chatPromptInput.value.trim().length > 0) {
+        sendMessage(chatPromptInput.value);
+      } else {
+        showToast('Voice conversation mode ready — start speaking or type a message.');
+      }
+    }
+
+    function toggleVoiceDictation(targetId = 'prompt-input') {
+      const targetEl = document.getElementById(targetId);
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Microphone listening simulated — type or paste your prompt.');
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      showToast('Listening...');
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        targetEl.value = (targetEl.value ? targetEl.value + ' ' : '') + transcript;
+        if (targetId === 'chat-prompt-input') {
+          handleChatPromptInput(targetEl);
+        } else {
+          handlePromptInput(targetEl);
+        }
+      };
+      recognition.onerror = () => showToast('Microphone access unavailable in preview.');
+      recognition.start();
+    }
+
+    // Send Message & Transition into Full Regular Project Chat View
+    async function sendMessage(rawText) {
+      const text = (rawText !== undefined ? rawText : promptInput.value).trim();
+      if (!text || state.isGenerating) return;
+
+      state.isGenerating = true;
+
+      // Clear both inputs
+      promptInput.value = '';
+      promptInput.style.height = 'auto';
+      handlePromptInput(promptInput);
+
+      chatPromptInput.value = '';
+      chatPromptInput.style.height = 'auto';
+      handleChatPromptInput(chatPromptInput);
+
+      // Transition into Full Chat View inside the Project
+      const isFirstMessage = state.messages.length === 0;
+      setActiveProjectView('chat');
+
+      if (isFirstMessage) {
+        const chatTitle = text.length > 44 ? text.slice(0, 44).trim() + '...' : text;
+        document.getElementById('chat-breadcrumb-title').textContent = chatTitle;
+        updateSidebarHistory(chatTitle);
+      }
+
+      state.messages.push({ role: 'user', content: text, timestamp: 'Just now' });
+      renderMessages();
+      scrollToBottom();
+      setTimeout(() => chatPromptInput.focus(), 50);
+
+      // Add loading assistant bubble
+      const loadingId = 'msg-' + Date.now();
+      chatThreadEl.insertAdjacentHTML('beforeend', `
+        <div id="${loadingId}" class="py-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-claude-muted dot-1"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-claude-muted dot-2"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-claude-muted dot-3"></span>
+          </div>
+        </div>
+      `);
+      scrollToBottom();
+
+      try {
+        const reply = await callGeminiWithProjectKnowledge(text);
+        document.getElementById(loadingId)?.remove();
+        state.messages.push({ role: 'assistant', content: reply, timestamp: 'Just now' });
+        renderMessages();
+        scrollToBottom();
+
+        // Update project memory automatically after conversation
+        if (state.messages.length >= 2) {
+          const summaryNote = `Discussed "${text.slice(0, 48)}${text.length > 48 ? '...' : ''}"`;
+          if (!state.memoryItems.includes(summaryNote)) {
+            state.memoryItems.push(summaryNote);
+            document.getElementById('memory-preview').textContent = `${state.memoryItems.length} memory insight${state.memoryItems.length > 1 ? 's' : ''} recorded in this project.`;
+          }
+        }
+      } catch (err) {
+        document.getElementById(loadingId)?.remove();
+        state.messages.push({
+          role: 'assistant',
+          content: "I'm ready to help within this project. Add instructions or reference files in your project knowledge to ground every response.",
+          timestamp: 'Just now'
+        });
+        renderMessages();
+        scrollToBottom();
+      } finally {
+        state.isGenerating = false;
+      }
+    }
+
+    async function callGeminiWithProjectKnowledge(userPrompt) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      let systemParts = [
+        `You are Claude (${state.model}, ${state.effort} reasoning) operating inside a Project workspace named "${state.projectName}" in ${state.mode} mode.`,
+        `Respond clearly, thoughtfully, and concisely using clean formatting.`
+      ];
+
+      if (state.instructions) {
+        systemParts.push(`Project Instructions:\n${state.instructions}`);
+      }
+
+      if (state.contextFiles.length > 0) {
+        const contextText = state.contextFiles
+          .map(f => `--- Document: ${f.name} ---\n${f.content.slice(0, 4000)}`)
+          .join('\n\n');
+        systemParts.push(`Project Reference Context:\n${contextText}`);
+      }
+
+      const contents = state.messages.map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.content }]
+      }));
+
+      const payload = {
+        contents,
+        systemInstruction: {
+          parts: [{ text: systemParts.join('\n\n') }]
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('API error');
+          const data = await res.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidateText) return candidateText;
+          throw new Error('Empty response');
+        } catch (e) {
+          if (attempt === delays.length) throw e;
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+    }
+
+    function renderMessages() {
+      chatThreadEl.innerHTML = state.messages.map((msg, idx) => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="bg-[#F4F3EF] text-[#1C1B18] text-[14px] leading-[1.5] px-4 py-3 rounded-[18px] max-w-[78%] whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="space-y-3 py-1">
+              <div class="font-serif text-[15.5px] leading-[1.68] text-[#1C1B18] whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
+              <!-- Action toolbar matching screenshot -->
+              <div class="flex items-center gap-2.5 text-claude-muted pt-0.5">
+                <button onclick="copyMessageText(${idx})" title="Copy" class="hover:text-claude-text p-1 rounded hover:bg-claude-hover transition-colors">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="5" width="8.5" height="8.5" rx="1.5" />
+                    <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11" />
+                  </svg>
+                </button>
+                <button onclick="showToast('Thanks for your feedback')" title="Good response" class="hover:text-claude-text p-1 rounded hover:bg-claude-hover transition-colors">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5.5 7.5L8 2.5a1.5 1.5 0 0 1 1.5 1.5v2.5h3.2a1.3 1.3 0 0 1 1.3 1.5l-.8 4.5a1.3 1.3 0 0 1-1.3 1.1H5.5V7.5z" />
+                    <path d="M2.5 7.5h3v6h-3z" />
+                  </svg>
+                </button>
+                <button onclick="showToast('Feedback noted')" title="Bad response" class="hover:text-claude-text p-1 rounded hover:bg-claude-hover transition-colors">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.5 8.5L8 13.5A1.5 1.5 0 0 1 6.5 12V9.5H3.3a1.3 1.3 0 0 1-1.3-1.5l.8-4.5a1.3 1.3 0 0 1 1.3-1.1h6.4v6.1z" />
+                    <path d="M13.5 8.5h-3v-6h3z" />
+                  </svg>
+                </button>
+                <button onclick="regenerateLastResponse()" title="Retry" class="hover:text-claude-text p-1 rounded hover:bg-claude-hover transition-colors">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.5" />
+                    <polyline points="13.5 2.5 13.5 5.5 10.5 5.5" />
+                    <path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.5" />
+                  </svg>
+                </button>
+                <span class="text-[11px] text-claude-subtle ml-0.5">${msg.timestamp || 'Just now'}</span>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function copyMessageText(index) {
+      const msg = state.messages[index];
+      if (!msg) return;
+      const temp = document.createElement('textarea');
+      temp.value = msg.content;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Copied response to clipboard');
+    }
+
+    function regenerateLastResponse() {
+      if (state.isGenerating) return;
+      const lastUser = [...state.messages].reverse().find(m => m.role === 'user');
+      if (!lastUser) return;
+      if (state.messages[state.messages.length - 1]?.role === 'assistant') {
+        state.messages.pop();
+      }
+      sendMessage(lastUser.content);
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById('chat-scroll-container');
+      if (container) {
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function handleChatScroll() {
+      const container = document.getElementById('chat-scroll-container');
+      const btn = document.getElementById('scroll-bottom-btn');
+      if (!container || !btn) return;
+      const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+      if (distanceFromBottom > 120) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function updateSidebarHistory(chatTitle) {
+      const historyEl = document.getElementById('sidebar-chat-history');
+      const chatsList = document.getElementById('chats-list');
+      const chevron = document.getElementById('chats-chevron');
+      chatsList.classList.remove('hidden');
+      chevron.style.transform = 'rotate(90deg)';
+      historyEl.innerHTML = `
+        <button onclick="setActiveProjectView('chat')" class="w-full text-left px-2 py-1.5 rounded-lg bg-claude-hover text-[12px] text-claude-text truncate font-medium">
+          ${escapeHtml(chatTitle)}
+        </button>
+      `;
+    }
+
+    function startNewChat() {
+      resetToProjectEmpty();
+      promptInput.focus();
+    }
+
+    function resetToProjectEmpty() {
+      state.messages = [];
+      chatThreadEl.innerHTML = '';
+      setActiveProjectView('overview');
+      document.getElementById('project-menu')?.classList.add('hidden');
+    }
+
+    // Modals: Instructions, Memory, Context, Search, Upgrade, API Key
+    function openModal(type) {
+      const overlay = document.getElementById('modal-overlay');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      document.getElementById('project-menu')?.classList.add('hidden');
+      document.getElementById('model-dropdown')?.classList.add('hidden');
+
+      if (type === 'instructions') {
+        title.textContent = 'Set project instructions';
+        body.innerHTML = `
+          <p class="text-claude-muted text-[12.5px] mb-3">
+            Provide Claude with relevant instructions and information for chats within <strong class="text-claude-text font-medium">${escapeHtml(state.projectName)}</strong>.
+          </p>
+          <textarea id="modal-instructions-input" rows="6" placeholder="e.g., Always respond with concise bullet points, reference uploaded documents first, and maintain an executive tone." class="w-full border border-claude-borderStrong rounded-xl p-3 text-[13px] text-claude-text focus:border-claude-text resize-none">${escapeHtml(state.instructions)}</textarea>
+          <div class="flex justify-end gap-2 mt-4">
+            <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg border border-claude-border text-claude-text hover:bg-claude-hover font-medium">Cancel</button>
+            <button onclick="saveInstructions()" class="px-3.5 py-1.5 rounded-lg bg-[#1C1B18] text-white hover:bg-black font-medium">Save instructions</button>
+          </div>
+        `;
+      } else if (type === 'memory') {
+        title.textContent = 'Project memory';
+        const itemsHtml = state.memoryItems.length
+          ? `<ul class="space-y-2 mb-4">${state.memoryItems.map(item => `<li class="p-2.5 rounded-lg bg-claude-cardInner text-[12.5px] text-claude-text">${escapeHtml(item)}</li>`).join('')}</ul>`
+          : `<div class="p-6 text-center bg-claude-cardInner rounded-xl text-claude-muted text-[12.5px] mb-4">Project memory will show here after a few chats. Only you can see your project memory.</div>`;
+        body.innerHTML = `
+          ${itemsHtml}
+          <div class="flex justify-end">
+            <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg bg-[#1C1B18] text-white font-medium">Done</button>
+          </div>
+        `;
+      } else if (type === 'context') {
+        title.textContent = 'Add project context';
+        body.innerHTML = `
+          <div class="space-y-3">
+            <button onclick="triggerContextFileUpload()" class="w-full border border-dashed border-claude-borderStrong hover:border-claude-text rounded-xl p-4 text-center bg-claude-cardInner hover:bg-claude-hover transition-colors">
+              <div class="font-medium text-claude-text mb-0.5">Upload files from device</div>
+              <div class="text-[11.5px] text-claude-muted">Supports TXT, MD, CSV, JSON, Code, or PDF metadata</div>
+            </button>
+            <div class="text-center text-[11.5px] text-claude-muted">or paste text snippet</div>
+            <input id="snippet-title" type="text" placeholder="Document title (e.g., Q4 Product Spec)" class="w-full border border-claude-borderStrong rounded-lg px-3 py-2 text-[12.5px]" />
+            <textarea id="snippet-content" rows="4" placeholder="Paste reference text, guidelines, or data here..." class="w-full border border-claude-borderStrong rounded-lg p-3 text-[12.5px] resize-none"></textarea>
+            <div class="flex justify-end gap-2 pt-1">
+              <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg border border-claude-border text-claude-text hover:bg-claude-hover font-medium">Cancel</button>
+              <button onclick="saveTextSnippet()" class="px-3.5 py-1.5 rounded-lg bg-[#1C1B18] text-white font-medium">Add to project</button>
+            </div>
+          </div>
+        `;
+      } else if (type === 'apikey') {
+        title.textContent = 'Add your own API key';
+        const configuredKeys = Object.entries(state.customApiKeys);
+        const savedKeysHtml = configuredKeys.length
+          ? `<div class="mt-3 pt-3 border-t border-claude-border space-y-1.5">
+              <div class="text-[11.5px] font-medium text-claude-muted">Saved provider keys</div>
+              ${configuredKeys.map(([prov, key]) => `
+                <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-claude-cardInner border border-claude-border text-[12px]">
+                  <span class="font-medium text-claude-text">${escapeHtml(prov)}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-claude-muted font-mono text-[11px]">••••${escapeHtml(key.slice(-4))}</span>
+                    <button onclick="removeCustomApiKey('${escapeHtml(prov)}')" class="text-claude-muted hover:text-red-600">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        body.innerHTML = `
+          <p class="text-claude-muted text-[12.5px] mb-3">
+            Connect your own API key (BYOK) for external or frontier models. Keys are stored locally in your current browser session.
+          </p>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11.5px] font-medium text-claude-text mb-1">Model / Provider</label>
+              <select id="apikey-provider-select" class="w-full border border-claude-borderStrong rounded-lg px-3 py-2 text-[12.5px] bg-white text-claude-text focus:outline-none">
+                <option value="ChatGPT" ${state.model === 'ChatGPT' ? 'selected' : ''}>ChatGPT (OpenAI)</option>
+                <option value="Astra 6" ${state.model === 'Astra 6' ? 'selected' : ''}>Astra 6</option>
+                <option value="5.6 Luna" ${state.model === '5.6 Luna' ? 'selected' : ''}>5.6 Luna</option>
+                <option value="Gemini" ${state.model === 'Gemini' ? 'selected' : ''}>Gemini (Google)</option>
+                <option value="Grok" ${state.model === 'Grok' ? 'selected' : ''}>Grok (xAI)</option>
+                <option value="Z.AI" ${state.model === 'Z.AI' ? 'selected' : ''}>Z.AI</option>
+                <option value="DeepSeek" ${state.model === 'DeepSeek' ? 'selected' : ''}>DeepSeek</option>
+                <option value="000 labs" ${state.model === '000 labs' ? 'selected' : ''}>000 labs</option>
+                <option value="Anthropic (Claude)" ${['Haiku 5.5', 'Sonnet 5.5', 'Opus 5.5'].includes(state.model) ? 'selected' : ''}>Anthropic (Claude)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11.5px] font-medium text-claude-text mb-1">API Key</label>
+              <input id="apikey-secret-input" type="password" placeholder="sk-... or provider API key" class="w-full border border-claude-borderStrong rounded-lg px-3 py-2 text-[12.5px] font-mono text-claude-text" />
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg border border-claude-border text-claude-text hover:bg-claude-hover font-medium">Cancel</button>
+              <button onclick="saveCustomApiKey()" class="px-3.5 py-1.5 rounded-lg bg-[#1C1B18] text-white hover:bg-black font-medium">Save key</button>
+            </div>
+          </div>
+          ${savedKeysHtml}
+        `;
+      }
+
+      overlay.classList.remove('hidden');
+    }
+
+    function saveCustomApiKey() {
+      const provider = document.getElementById('apikey-provider-select').value;
+      const key = document.getElementById('apikey-secret-input').value.trim();
+      if (!key) {
+        showToast('Please enter a valid API key');
+        return;
+      }
+      state.customApiKeys[provider] = key;
+      updateApiKeyBadge();
+      closeModal();
+      showToast(`Saved API key for ${provider}`);
+    }
+
+    function removeCustomApiKey(provider) {
+      delete state.customApiKeys[provider];
+      updateApiKeyBadge();
+      openModal('apikey');
+      showToast(`Removed API key for ${provider}`);
+    }
+
+    function updateApiKeyBadge() {
+      const badges = document.querySelectorAll('.api-key-status-badge');
+      const count = Object.keys(state.customApiKeys).length;
+      badges.forEach(badge => {
+        if (count > 0) {
+          badge.textContent = `${count} active`;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      });
+    }
+
+    function openSearchModal() {
+      const overlay = document.getElementById('modal-overlay');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      title.textContent = 'Search project';
+      body.innerHTML = `
+        <input id="search-query-input" type="text" placeholder="Search chats and project context..." oninput="filterProjectSearch(this.value)" class="w-full border border-claude-borderStrong rounded-xl px-3.5 py-2.5 text-[13px] mb-3" autofocus />
+        <div id="search-results-box" class="text-[12.5px] text-claude-muted py-4 text-center">
+          Type to search across ${state.contextFiles.length} context items and ${state.messages.length} messages.
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+      setTimeout(() => document.getElementById('search-query-input')?.focus(), 50);
+    }
+
+    function filterProjectSearch(q) {
+      const box = document.getElementById('search-results-box');
+      if (!q.trim()) {
+        box.innerHTML = `Type to search across ${state.contextFiles.length} context items and ${state.messages.length} messages.`;
+        return;
+      }
+      const query = q.toLowerCase();
+      const matches = [
+        ...state.contextFiles.filter(f => f.name.toLowerCase().includes(query) || f.content.toLowerCase().includes(query)).map(f => `Document: ${f.name}`),
+        ...state.messages.filter(m => m.content.toLowerCase().includes(query)).map(m => `Message: ${m.content.slice(0, 80)}...`)
+      ];
+      box.innerHTML = matches.length
+        ? `<div class="space-y-1.5 text-left">${matches.map(m => `<div class="p-2 rounded-lg bg-claude-cardInner text-claude-text">${escapeHtml(m)}</div>`).join('')}</div>`
+        : `No matching results found for "${escapeHtml(q)}".`;
+    }
+
+    function openUpgradeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      title.textContent = 'Upgrade your Claude plan';
+      body.innerHTML = `
+        <p class="text-claude-muted text-[12.5px] mb-4">
+          Unlock Claude Code, higher usage limits across Haiku 5.5, Sonnet 5.5, and Opus 5.5, and expanded project context capacity.
+        </p>
+        <div class="p-4 rounded-xl border border-claude-border bg-claude-sidebar mb-4">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-semibold text-claude-text text-[14px]">Claude Pro</span>
+            <span class="font-medium text-claude-text">$20 / month</span>
+          </div>
+          <p class="text-[12px] text-claude-muted">Includes terminal Code access, priority model speeds, and extended project knowledge.</p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg border border-claude-border text-claude-text hover:bg-claude-hover font-medium">Close</button>
+          <button onclick="closeModal(); showToast('Redirecting to plan billing...');" class="px-3.5 py-1.5 rounded-lg bg-[#D97757] text-white hover:bg-[#C66647] font-medium">Upgrade to Pro</button>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeModal(event) {
+      if (event && event.target !== document.getElementById('modal-overlay')) return;
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function saveInstructions() {
+      const val = document.getElementById('modal-instructions-input').value.trim();
+      state.instructions = val;
+      const preview = document.getElementById('instructions-preview');
+      if (val) {
+        preview.textContent = val;
+        preview.classList.remove('text-claude-muted');
+        preview.classList.add('text-claude-text', 'line-clamp-3');
+      } else {
+        preview.textContent = "Add instructions to tailor Claude's responses";
+        preview.classList.add('text-claude-muted');
+        preview.classList.remove('text-claude-text', 'line-clamp-3');
+      }
+      closeModal();
+      showToast('Project instructions saved');
+    }
+
+    // Context File Handling
+    function triggerContextFileUpload() {
+      document.getElementById('hidden-file-input').click();
+    }
+
+    function handleFileInputChange(e) {
+      const files = Array.from(e.target.files || []);
+      processUploadedFiles(files);
+      e.target.value = '';
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('context-dropzone').classList.add('border-claude-accent', 'bg-[#F2F0EB]');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('context-dropzone').classList.remove('border-claude-accent', 'bg-[#F2F0EB]');
+    }
+
+    function handleFileDrop(e) {
+      e.preventDefault();
+      document.getElementById('context-dropzone').classList.remove('border-claude-accent', 'bg-[#F2F0EB]');
+      const files = Array.from(e.dataTransfer.files || []);
+      processUploadedFiles(files);
+    }
+
+    function processUploadedFiles(files) {
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.contextFiles.push({
+            id: Date.now() + Math.random(),
+            name: file.name,
+            size: formatBytes(file.size),
+            content: typeof reader.result === 'string' ? reader.result : `[Binary File: ${file.name}]`
+          });
+          renderContextFiles();
+          closeModal();
+          showToast(`Added "${file.name}" to project context`);
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function saveTextSnippet() {
+      const titleInput = document.getElementById('snippet-title').value.trim() || 'Untitled Note.txt';
+      const contentInput = document.getElementById('snippet-content').value.trim();
+      if (!contentInput) {
+        showToast('Please enter some text content first');
+        return;
+      }
+      state.contextFiles.push({
+        id: Date.now() + Math.random(),
+        name: titleInput,
+        size: formatBytes(contentInput.length),
+        content: contentInput
+      });
+      renderContextFiles();
+      closeModal();
+      showToast(`Added "${titleInput}" to context`);
+    }
+
+    function removeContextFile(id) {
+      state.contextFiles = state.contextFiles.filter(f => f.id !== id);
+      renderContextFiles();
+      showToast('Removed from project context');
+    }
+
+    function renderContextFiles() {
+      const listEl = document.getElementById('context-items-list');
+      const dropzoneEl = document.getElementById('context-dropzone');
+      if (state.contextFiles.length === 0) {
+        listEl.classList.add('hidden');
+        dropzoneEl.classList.remove('py-3.5');
+        dropzoneEl.classList.add('py-6');
+        return;
+      }
+
+      dropzoneEl.classList.remove('py-6');
+      dropzoneEl.classList.add('py-3.5');
+      listEl.classList.remove('hidden');
+      listEl.innerHTML = state.contextFiles.map(file => `
+        <div class="flex items-center justify-between px-2.5 py-2 rounded-lg border border-claude-border bg-claude-sidebar text-[12px] group">
+          <div class="flex items-center gap-2 min-w-0">
+            <svg class="w-3.5 h-3.5 text-claude-muted shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35">
+              <path d="M4 2.5h5.5L13 6v7.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" />
+            </svg>
+            <span class="truncate text-claude-text font-medium">${escapeHtml(file.name)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 ml-2">
+            <span class="text-[10.5px] text-claude-muted">${file.size}</span>
+            <button onclick="removeContextFile(${file.id})" title="Remove" class="text-claude-muted hover:text-red-600 p-0.5 rounded opacity-70 group-hover:opacity-100">
+              ✕
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Utilities
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    // Close open popovers when clicking outside
+    document.addEventListener('click', (e) => {
+      const modelDropdown = document.getElementById('model-dropdown');
+      const chatModelDropdown = document.getElementById('chat-model-dropdown');
+      const projectMenu = document.getElementById('project-menu');
+      if (modelDropdown && !modelDropdown.parentElement.contains(e.target)) {
+        modelDropdown.classList.add('hidden');
+      }
+      if (chatModelDropdown && !chatModelDropdown.parentElement.contains(e.target)) {
+        chatModelDropdown.classList.add('hidden');
+      }
+      if (projectMenu && !projectMenu.parentElement.contains(e.target)) {
+        projectMenu.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Notes Planner</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        /* 
+           ALL styles are scoped inside the '.vnp-container' namespace.
+           This protects your parent website from styling conflicts.
+        */
+        .vnp-container {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            max-width: 768px;
+            margin: 0 auto;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .vnp-container * {
+            box-sizing: border-box;
+        }
+
+        /* Header styling */
+        .vnp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .vnp-title-group h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+        }
+
+        .vnp-title-group p {
+            font-size: 14px;
+            color: #64748b;
+            margin: 0;
+        }
+
+        /* Navigation & Planner Bar */
+        .vnp-nav-bar {
+            background-color: #ffffff;
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            overflow-x: auto;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        /* Hide scrollbars for cleaner nav look */
+        .vnp-nav-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .vnp-nav-bar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .vnp-nav-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        /* Unified 36px height utility across nav items */
+        .vnp-nav-item {
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            white-space: nowrap;
+            padding: 0;
+        }
+
+        .vnp-nav-item:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .vnp-nav-item:active {
+            transform: scale(0.97);
+        }
+
+        /* Specific padding for textual navigation buttons */
+        .vnp-btn-text {
+            padding: 0 16px;
+        }
+
+        /* Navigation Arrow layout */
+        .vnp-arrow-btn {
+            width: 36px;
+            flex-shrink: 0;
+        }
+
+        .vnp-arrow-btn svg {
+            display: block;
+        }
+
+        .vnp-divider {
+            height: 24px;
+            width: 1px;
+            background-color: #e2e8f0;
+            margin: 0 4px;
+        }
+
+        .vnp-nav-item.vnp-active {
+            background-color: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        /* Styled Action Button (Blue Add post) */
+        .vnp-btn-accent {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .vnp-btn-accent:hover {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        /* Input Panel */
+        .vnp-input-panel {
+            background-color: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .vnp-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .vnp-panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+        }
+
+        /* Live status indicator */
+        .vnp-status-indicator {
+            display: none;
+            align-items: center;
+            color: #ef4444;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .vnp-status-dot-container {
+            position: relative;
+            display: flex;
+            height: 8px;
+            width: 8px;
+            margin-right: 8px;
+        }
+
+        .vnp-status-dot-ping {
+            position: absolute;
+            display: inline-flex;
+            height: 100%;
+            width: 100%;
+            border-radius: 50%;
+            background-color: #fca5a5;
+            opacity: 0.75;
+            animation: vnp-ping 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .vnp-status-dot-core {
+            position: relative;
+            display: inline-flex;
+            border-radius: 50%;
+            height: 8px;
+            width: 8px;
+            background-color: #ef4444;
+        }
+
+        @keyframes vnp-ping {
+            0% { transform: scale(1); opacity: 1; }
+            70%, 100% { transform: scale(2); opacity: 0; }
+        }
+
+        /* Custom Textarea */
+        .vnp-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            background-color: #f8fafc;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            outline: none;
+            resize: none;
+            font-family: inherit;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #334155;
+            margin-bottom: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .vnp-textarea:focus {
+            background-color: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .vnp-textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Actions Button Row */
+        .vnp-action-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .vnp-btn-record {
+            flex: 1;
+            height: 48px;
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.15);
+        }
+
+        .vnp-btn-record:hover {
+            background-color: #1e293b;
+        }
+
+        .vnp-btn-record:active {
+            transform: scale(0.98);
+        }
+
+        /* Recording visual state */
+        .vnp-btn-record.vnp-recording {
+            background-color: #dc2626;
+            animation: vnp-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.15);
+        }
+
+        .vnp-btn-record.vnp-recording:hover {
+            background-color: #b91c1c;
+        }
+
+        @keyframes vnp-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .vnp-btn-save {
+            padding: 0 24px;
+            height: 48px;
+            background-color: #e2e8f0;
+            color: #475569;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .vnp-btn-save:hover {
+            background-color: #cbd5e1;
+            color: #1e293b;
+        }
+
+        .vnp-btn-save:active {
+            transform: scale(0.98);
+        }
+
+        /* Notes and Task Items */
+        .vnp-notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .vnp-note-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .vnp-note-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Checkbox Scoped Engine */
+        .vnp-checkbox-container {
+            padding-top: 2px;
+        }
+
+        .vnp-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            background-color: #ffffff;
+            margin: 0;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 120ms ease-in-out;
+        }
+
+        .vnp-checkbox::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            background-color: #2563eb;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        .vnp-checkbox:checked::before {
+            transform: scale(1);
+        }
+
+        .vnp-checkbox:checked {
+            border-color: #2563eb;
+        }
+
+        /* Note contents */
+        .vnp-note-content {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .vnp-note-text {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #334155;
+            margin: 0 0 6px 0;
+            word-wrap: break-word;
+            transition: color 0.2s ease, text-decoration 0.2s ease;
+        }
+
+        .vnp-note-text.vnp-strike-through {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .vnp-note-meta {
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Delete Action Button */
+        .vnp-btn-delete {
+            background: none;
+            border: none;
+            padding: 4px;
+            color: #cbd5e1;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            align-self: center;
+        }
+
+        .vnp-btn-delete:hover {
+            color: #ef4444;
+            background-color: #fee2e2;
+        }
+
+        /* Empty state styling */
+        .vnp-empty-state {
+            text-align: center;
+            padding: 48px 16px;
+            color: #94a3b8;
+        }
+
+        .vnp-empty-icon {
+            background-color: #f1f5f9;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px auto;
+        }
+
+        .vnp-empty-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #475569;
+            margin: 0 0 4px 0;
+        }
+
+        .vnp-empty-desc {
+            font-size: 14px;
+            color: #94a3b8;
+            margin: 0;
+        }
+
+        /* Scoped Feedback Toast */
+        .vnp-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            z-index: 99999;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .vnp-toast.vnp-show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="vnp-container">
+        
+        <!-- Scoped Header -->
+        <header class="vnp-header">
+            <div class="vnp-title-group">
+                <h1>Voice Notes</h1>
+                <p>Dictate your lists, auto-saves tasks instantly</p>
+            </div>
+            <!-- Pulse indicator, completely hidden until recording state transitions -->
+            <div id="vnpStatusIndicator" class="vnp-status-indicator">
+                <span class="vnp-status-dot-container">
+                    <span class="vnp-status-dot-ping"></span>
+                    <span class="vnp-status-dot-core"></span>
+                </span>
+                Recording...
+            </div>
+        </header>
+
+        <!-- Dynamic Control Bar (Planner Navigation) -->
+        <div class="vnp-nav-bar">
+            <div class="vnp-nav-group">
+                <!-- Keep arrows always visible and size-symmetric with other nav-items -->
+                <button class="vnp-nav-item vnp-arrow-btn" onclick="triggerToast('Previous Date')" title="Previous date">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button class="vnp-nav-item vnp-arrow-btn" onclick="triggerToast('Next Date')" title="Next date">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                
+                <div class="vnp-divider"></div>
+
+                <!-- Casing matches regular sentence formatting -->
+                <button class="vnp-nav-item vnp-btn-text vnp-view-switch vnp-active" onclick="switchPlannerView(this, 'Day')">Day</button>
+                <button class="vnp-nav-item vnp-btn-text vnp-view-switch" onclick="switchPlannerView(this, 'Week')">Week</button>
+                <button class="vnp-nav-item vnp-btn-text vnp-view-switch" onclick="switchPlannerView(this, 'Month')">Month</button>
+            </div>
+
+            <div class="vnp-nav-group">
+                <button class="vnp-nav-item vnp-btn-text" onclick="triggerToast('Viewing custom content')">My content</button>
+                <button class="vnp-nav-item vnp-btn-text vnp-btn-accent" onclick="saveVoiceNote()">Add post</button>
+                <!-- Large 22px settings icon perfectly sized and aligned inside a square 36x36px wrapper -->
+                <button class="vnp-nav-item vnp-arrow-btn" onclick="triggerToast('Settings panel opened')" title="Settings">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dictation/Input panel -->
+        <div class="vnp-input-panel">
+            <div class="vnp-panel-header">
+                <h2 class="vnp-panel-title">Voice Task Recorder</h2>
+            </div>
+            
+            <textarea 
+                id="vnpNoteInput" 
+                placeholder="Turn on the mic and describe your thoughts. Each complete sentence will automatically split into its own task with a checkbox..."
+                class="vnp-textarea"
+            ></textarea>
+
+            <div class="vnp-action-row">
+                <button id="vnpMicBtn" class="vnp-btn-record">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                    <span id="vnpMicText">Record Voice</span>
+                </button>
+                <button id="vnpSaveBtn" class="vnp-btn-save">Manual Save</button>
+            </div>
+        </div>
+
+        <!-- Rendered lists & placeholders -->
+        <div id="vnpNotesList" class="vnp-notes-list"></div>
+
+        <div id="vnpEmptyState" class="vnp-empty-state">
+            <div class="vnp-empty-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3 class="vnp-empty-title">Your planner is clean</h3>
+            <p class="vnp-empty-desc">Speak details using the microphone to construct tasks.</p>
+        </div>
+
+    </div>
+
+    <!-- Isolated Toast Dialog -->
+    <div id="vnpToast" class="vnp-toast"></div>
+
+    <script>
+        // Use unique namespaces for data storage key to prevent collisions
+        const STORAGE_KEY = 'vnp_local_planner_notes';
+        let plannerNotes = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let isRecordingNow = false;
+        let voiceRecognition;
+        let recordedBlock = '';
+        let currentActiveView = 'Day';
+
+        // DOM elements
+        const micBtn = document.getElementById('vnpMicBtn');
+        const micText = document.getElementById('vnpMicText');
+        const noteInput = document.getElementById('vnpNoteInput');
+        const saveBtn = document.getElementById('vnpSaveBtn');
+        const notesContainer = document.getElementById('vnpNotesList');
+        const emptyState = document.getElementById('vnpEmptyState');
+        const statusIndicator = document.getElementById('vnpStatusIndicator');
+        const toastNotification = document.getElementById('vnpToast');
+
+        // Setup Speech Synthesizer & Speech Recognition Engine safely
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognitionInstance = window.SpeechRecognition || window.webkitSpeechRecognition;
+            voiceRecognition = new SpeechRecognitionInstance();
+            voiceRecognition.continuous = true;
+            voiceRecognition.interimResults = true;
+            voiceRecognition.lang = 'en-US';
+
+            voiceRecognition.onresult = (event) => {
+                let interimCollector = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        recordedBlock += event.results[i][0].transcript + ' ';
+                    } else {
+                        interimCollector += event.results[i][0].transcript;
+                    }
+                }
+                noteInput.value = (recordedBlock + interimCollector).trim();
+                noteInput.scrollTop = noteInput.scrollHeight;
+            };
+
+            // Persistent continuous loop triggers self on silent intervals
+            voiceRecognition.onend = () => {
+                if (isRecordingNow) {
+                    try {
+                        voiceRecognition.start();
+                    } catch (err) {
+                        console.warn("Persistent restart exception caught:", err);
+                    }
+                }
+            };
+
+            voiceRecognition.onerror = (event) => {
+                if (event.error === 'no-speech') return; // Silence threshold handled silently
+                console.error('Recognition error detail:', event.error);
+                if (isRecordingNow) {
+                    stopRecordingCycle(false);
+                }
+            };
+        } else {
+            micBtn.style.display = 'none';
+            console.warn('The browser engine does not support SpeechRecognition APIs.');
+        }
+
+        // Toggle state triggers
+        function toggleRecordingMode() {
+            if (isRecordingNow) {
+                stopRecordingCycle(true);
+            } else {
+                startRecordingCycle();
+            }
+        }
+
+        function startRecordingCycle() {
+            isRecordingNow = true;
+            recordedBlock = noteInput.value ? noteInput.value + ' ' : '';
+            try {
+                voiceRecognition.start();
+                micBtn.classList.add('vnp-recording');
+                micText.innerText = 'Stop & Auto-Save';
+                statusIndicator.style.display = 'flex';
+            } catch (err) {
+                isRecordingNow = false;
+                console.error("Microphone hardware block initialization fail:", err);
+            }
+        }
+
+        function stopRecordingCycle(shouldSave) {
+            isRecordingNow = false;
+            voiceRecognition.stop();
+            micBtn.classList.remove('vnp-recording');
+            micText.innerText = 'Record Voice';
+            statusIndicator.style.display = 'none';
+            if (shouldSave) {
+                // Yield thread buffer to parse remaining finalized transcripts
+                setTimeout(saveVoiceNote, 450);
+            }
+        }
+
+        function saveVoiceNote() {
+            const rawContent = noteInput.value.trim();
+            if (!rawContent) return;
+
+            /* 
+              SPLITTING PARSER: Splitting tasks on:
+              - Sentence endings (. ? !) followed by standard space configurations
+              - Native line-breaks / Carriage returns
+              - Conjunction transition keywords ("and", "then") with space surrounds.
+            */
+            const splitRegex = /(?<=[.!?])\s+|\n+|(?<=\s)and\s+|(?<=\s)then\s+/i;
+            const pieces = rawContent.split(splitRegex);
+            
+            let saveCount = 0;
+            const timeTag = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            pieces.forEach(piece => {
+                const cleanStr = piece.trim();
+                // Ensure length check skips orphan characters
+                if (cleanStr.length > 2) {
+                    const normalizedText = cleanStr.charAt(0).toUpperCase() + cleanStr.slice(1);
+                    plannerNotes.unshift({
+                        id: Date.now() + saveCount,
+                        text: normalizedText,
+                        completed: false,
+                        view: currentActiveView,
+                        time: timeTag
+                    });
+                    saveCount++;
+                }
+            });
+
+            if (saveCount > 0) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(plannerNotes));
+                renderPlannerNotes();
+                noteInput.value = '';
+                recordedBlock = '';
+                triggerToast(`Saved ${saveCount} split tasks!`);
+            }
+        }
+
+        // View filter settings
+        function switchPlannerView(element, view) {
+            document.querySelectorAll('.vnp-view-switch').forEach(btn => {
+                btn.classList.remove('vnp-active');
+            });
+            element.classList.add('vnp-active');
+            currentActiveView = view;
+            triggerToast(`Viewing ${view} tasks`);
+            renderPlannerNotes();
+        }
+
+        function renderPlannerNotes() {
+            // Filter lists based on chosen view
+            const filtered = plannerNotes.filter(n => n.view === currentActiveView);
+
+            if (filtered.length === 0) {
+                emptyState.style.display = 'block';
+                notesContainer.innerHTML = '';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            notesContainer.innerHTML = filtered.map(item => `
+                <div class="vnp-note-card">
+                    <div class="vnp-checkbox-container">
+                        <input 
+                            type="checkbox" 
+                            class="vnp-checkbox"
+                            ${item.completed ? 'checked' : ''} 
+                            onchange="toggleTaskState(${item.id})"
+                        >
+                    </div>
+                    <div class="vnp-note-content">
+                        <p class="vnp-note-text ${item.completed ? 'vnp-strike-through' : ''}">${item.text}</p>
+                        <span class="vnp-note-meta">${item.time}</span>
+                    </div>
+                    <button class="vnp-btn-delete" onclick="deleteTaskItem(${item.id})" title="Delete task">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleTaskState(id) {
+            plannerNotes = plannerNotes.map(note => {
+                if (note.id === id) {
+                    return { ...note, completed: !note.completed };
+                }
+                return note;
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(plannerNotes));
+            renderPlannerNotes();
+        }
+
+        function deleteTaskItem(id) {
+            plannerNotes = plannerNotes.filter(note => note.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(plannerNotes));
+            renderPlannerNotes();
+        }
+
+        // Notification element triggers
+        let toastTimeout;
+        function triggerToast(text) {
+            clearTimeout(toastTimeout);
+            toastNotification.innerText = text;
+            toastNotification.classList.add('vnp-show');
+            toastTimeout = setTimeout(() => {
+                toastNotification.classList.remove('vnp-show');
+            }, 2500);
+        }
+
+        // Attach listeners
+        micBtn.addEventListener('click', toggleRecordingMode);
+        saveBtn.addEventListener('click', saveVoiceNote);
+        
+        noteInput.addEventListener('keydown', (e) => {
+            // Handles native save on control enter combinations
+            if (e.key === 'Enter' && e.ctrlKey) {
+                saveVoiceNote();
+            }
+        });
+
+        // Initialize state engine on view loading
+        window.onload = renderPlannerNotes;
+    </script>
+</body>
+</html>

@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#0d0d0f] text-gray-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automations Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #131316; }
+        ::-webkit-scrollbar-thumb { background: #272730; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f4e; }
+    </style>
+</head>
+<body class="h-full overflow-hidden flex bg-[#0d0d0f]">
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full overflow-y-auto bg-[#0d0d0f] relative">
+        
+        <!-- Header -->
+        <header class="h-14 border-b border-[#1c1c22] px-8 flex items-center justify-between shrink-0 bg-[#0d0d0f]/80 backdrop-blur sticky top-0 z-10">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1 bg-[#16161b] p-1 rounded-full border border-[#23232c]">
+                    <button id="automationsTab" class="px-4 py-1.5 rounded-full text-xs font-medium bg-[#262630] text-white shadow-sm transition-all">Automations</button>
+                    <button id="runsTab" class="px-4 py-1.5 rounded-full text-xs font-medium text-gray-400 hover:text-white transition-all">Runs</button>
+                </div>
+            </div>
+            <button onclick="openModal()" class="bg-white hover:bg-gray-100 text-black text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-2 shadow transition-all hover:scale-[1.02] active:scale-[0.98]">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>New Automation</span>
+            </button>
+        </header>
+
+        <div class="p-8 max-w-6xl w-full mx-auto space-y-8 pb-20">
+
+            <!-- Run History Section -->
+            <section class="bg-[#141418] border border-[#22222a] rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-gray-200">Run history</span>
+                        <span class="text-xs text-gray-500">Last 30 days</span>
+                    </div>
+                    <button class="text-xs text-gray-400 hover:text-white flex items-center gap-1 transition-colors">
+                        <span>0 runs</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto py-2">
+                    <!-- Dots bar placeholder -->
+                    <script>
+                        for(let i=0; i<30; i++) {
+                            document.write('<div class="w-full h-1.5 rounded-full bg-[#202028]"></div>');
+                        }
+                    </script>
+                </div>
+            </section>
+
+            <!-- Active Automations List -->
+            <section class="space-y-3">
+                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-1">Your Automations</div>
+                <div class="bg-[#141418] border border-[#22222a] rounded-2xl overflow-hidden shadow-xl">
+                    <div class="grid grid-cols-12 text-xs font-medium text-gray-500 border-b border-[#202028] px-5 py-3">
+                        <div class="col-span-5">Automation</div>
+                        <div class="col-span-3">Schedule</div>
+                        <div class="col-span-2">Next run</div>
+                        <div class="col-span-2 text-right">Status</div>
+                    </div>
+                    <div id="automationsList" class="divide-y divide-[#1e1e26]">
+                        <!-- Dynamic content loaded via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Templates Grid -->
+            <section class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-semibold text-white">Templates</h2>
+                    <div id="templateCategories" class="flex items-center gap-1.5 overflow-x-auto">
+                        <!-- Category pills dynamically rendered -->
+                    </div>
+                </div>
+
+                <div id="templatesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Dynamic templates loaded via JS -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- RIGHT SLIDE-OUT PANEL DRAWER -->
+    <div id="modal" class="fixed inset-0 z-50 flex justify-end hidden">
+        <!-- Backdrop -->
+        <div onclick="closeModal()" class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"></div>
+        
+        <!-- Drawer Panel -->
+        <div class="relative w-full max-w-lg bg-[#141418] border-l border-[#24242e] h-full shadow-2xl flex flex-col z-10 transform transition-transform duration-300">
+            
+            <!-- Drawer Header -->
+            <div class="p-6 border-b border-[#22222a] flex items-center justify-between shrink-0 bg-[#16161c]">
+                <div class="flex items-center gap-3 w-full pr-4">
+                    <div id="modalIconContainer" class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-lg">
+                        <i data-lucide="sun" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex-1">
+                        <label class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-0.5">Automation Name</label>
+                        <input type="text" id="inputTitle" value="Morning Brief" placeholder="Enter automation title..." class="bg-[#1e1e26] border border-[#2e2e3a] focus:border-blue-500 text-sm font-semibold text-white focus:outline-none w-full rounded-lg px-3 py-1.5 transition-all">
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white p-2 rounded-xl hover:bg-[#202028] transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Drawer Body -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                <input type="hidden" id="automationId" value="">
+
+                <!-- Triggers Section -->
+                <div class="space-y-3">
+                    <label class="text-xs font-semibold text-gray-400">Triggers</label>
+                    <div id="triggerContainer" class="bg-[#18181f] border border-[#262632] rounded-2xl p-4 transition-all">
+                        <!-- Dynamic triggers inserted here -->
+                    </div>
+                </div>
+
+                <!-- Instructions Section -->
+                <div class="space-y-3">
+                    <label class="text-xs font-semibold text-gray-400">Instructions</label>
+                    <div class="bg-[#18181f] border border-[#262632] rounded-2xl p-4 relative focus-within:border-[#3b3b4d] transition-all">
+                        <textarea id="inputInstructions" rows="5" class="w-full bg-transparent text-sm text-gray-200 placeholder-gray-500 focus:outline-none resize-none" placeholder="Describe what this automation should do..."></textarea>
+                        
+                        <!-- Attached files tags -->
+                        <div id="attachedFilesContainer" class="flex flex-wrap gap-2 mb-3"></div>
+
+                        <!-- Prompt Bottom Toolbar -->
+                        <div class="flex items-center justify-between pt-3 border-t border-[#22222d] text-xs text-gray-400 relative">
+                            <div class="flex items-center gap-3">
+                                <!-- Plus Button with Dropdown -->
+                                <div class="relative">
+                                    <button type="button" onclick="togglePlusDropdown(event)" class="hover:text-white p-1.5 rounded-lg hover:bg-[#252530] transition-colors">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                    </button>
+                                    <div id="plusDropdown" class="hidden absolute left-0 bottom-8 w-56 bg-[#1f1f28] border border-[#2c2c3a] rounded-xl shadow-2xl p-2 z-30 space-y-1">
+                                        <button type="button" onclick="triggerFileUpload()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#2b2b38] flex items-center gap-2 text-xs text-gray-200">
+                                            <i data-lucide="upload-cloud" class="w-4 h-4 text-blue-400"></i>
+                                            <span>Upload File</span>
+                                        </button>
+                                        <input type="file" id="fileInput" class="hidden" onchange="handleFileUpload(event)">
+                                        <div class="border-t border-[#2a2a36] my-1"></div>
+                                        <div class="px-3 py-1 text-[10px] font-semibold text-gray-500 uppercase">Recent Items</div>
+                                        <div id="recentFilesContainer" class="space-y-0.5">
+                                            <span class="text-xs text-gray-500 italic px-3 py-1 block">No recent files yet</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="flex items-center gap-1.5 hover:text-white transition-colors bg-[#20202a] px-2.5 py-1 rounded-lg border border-[#2a2a38]">
+                                    <i data-lucide="plug" class="w-3.5 h-3.5 text-blue-400"></i>
+                                    <span>Plug-ins 2</span>
+                                </button>
+                                <button type="button" class="flex items-center gap-1.5 hover:text-white transition-colors bg-[#20202a] px-2.5 py-1 rounded-lg border border-[#2a2a38]">
+                                    <i data-lucide="boxes" class="w-3.5 h-3.5 text-purple-400"></i>
+                                    <span>Skills 0</span>
+                                </button>
+                            </div>
+
+                            <!-- Model Selector Dropdown -->
+                            <div class="relative">
+                                <button type="button" onclick="toggleModelDropdown(event)" class="flex items-center gap-1.5 hover:text-white transition-colors bg-[#20202a] px-2.5 py-1 rounded-lg border border-[#2a2a38]">
+                                    <i data-lucide="cpu" class="w-3.5 h-3.5 text-green-400"></i>
+                                    <span id="selectedModelName">Auto</span>
+                                    <i data-lucide="chevron-down" class="w-3 h-3 text-gray-400"></i>
+                                </button>
+                                <div id="modelDropdown" class="hidden absolute right-0 bottom-8 w-44 bg-[#1f1f28] border border-[#2c2c3a] rounded-xl shadow-2xl p-1 z-30">
+                                    <button type="button" onclick="selectModel('Auto')" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#2b2b38] text-xs text-gray-200">Auto</button>
+                                    <button type="button" onclick="selectModel('GPT 5.6')" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#2b2b38] text-xs text-gray-200">GPT 5.6</button>
+                                    <button type="button" onclick="selectModel('Luna')" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#2b2b38] text-xs text-gray-200">Luna</button>
+                                    <button type="button" onclick="selectModel('000 labs')" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#2b2b38] text-xs text-gray-200">000 labs</button>
+                                    <button type="button" onclick="selectModel('Ubiquity')" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#2b2b38] text-xs text-gray-200">Ubiquity</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Section -->
+                <div class="space-y-3">
+                    <label class="text-xs font-semibold text-gray-400">Notifications</label>
+                    <div class="bg-[#18181f] border border-[#262632] rounded-2xl p-4 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="bell" class="w-4 h-4 text-gray-400"></i>
+                                <span class="text-sm font-medium text-gray-200">App</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-9 h-5 bg-[#2b2b36] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-[#22222d]">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="mail" class="w-4 h-4 text-gray-400"></i>
+                                <span class="text-sm font-medium text-gray-200">Email</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-9 h-5 bg-[#2b2b36] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drawer Footer -->
+            <div class="p-4 border-t border-[#22222a] flex items-center justify-between shrink-0 bg-[#16161c]">
+                <button onclick="closeModal()" class="px-5 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-[#202028] transition-colors">Cancel</button>
+                <button onclick="handleFormSubmit()" class="px-6 py-2 rounded-xl text-xs font-semibold bg-white text-black hover:bg-gray-200 shadow transition-all">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // State
+        let automations = [
+            { id: 1, title: 'Post to Facebook', subtitle: '', schedule: 'Daily at 2:44 PM', nextRun: '—', status: 'Paused', trigger: 'daily', icon: 'share-2', color: 'bg-blue-600' },
+            { id: 2, title: 'create meme', subtitle: '', schedule: 'Daily at 8:45 AM', nextRun: '—', status: 'Paused', trigger: 'daily', icon: 'smile', color: 'bg-purple-600' },
+            { id: 3, title: 'OneHub LinkedIn news brief', subtitle: 'Journalist', schedule: 'Every Sunday, Tuesday, and Thurs...', nextRun: '—', status: 'Paused', trigger: 'weekly', icon: 'newspaper', color: 'bg-amber-600' },
+            { id: 4, title: 'OneHub LinkedIn post draft', subtitle: 'Copy writer', schedule: 'Every Sunday, Tuesday, and Thurs...', nextRun: '—', status: 'Paused', trigger: 'weekly', icon: 'file-text', color: 'bg-teal-600' }
+        ];
+
+        let templates = [
+            { title: 'Morning Brief', category: 'News', desc: 'Start the day with headlines, market moves, and your weather.', icon: 'sun', color: 'bg-blue-500' },
+            { title: 'Daily Stock Tracker', category: 'Finance', desc: 'Prices, sentiment, and catalysts for your watchlist.', icon: 'trending-up', color: 'bg-orange-500' },
+            { title: 'Email Auto-Responder', category: 'Productivity', desc: 'Draft concise replies for important email threads.', icon: 'mail', color: 'bg-pink-500' },
+            { title: 'Weekly Review', category: 'Productivity', desc: 'Wrap the week: what you did, loose ends, and next priorities.', icon: 'calendar', color: 'bg-pink-500' },
+            { title: 'AI News Digest', category: 'News', desc: 'Model releases, research, and funding that actually matter.', icon: 'cpu', color: 'bg-blue-500' },
+            { title: 'X Trends Digest', category: 'News', desc: 'The five most interesting conversations on X right now.', icon: 'flame', color: 'bg-blue-500' },
+            { title: 'Competitor Watch', category: 'Research', desc: 'Weekly digest of competitor launches, pricing, and hiring.', icon: 'eye', color: 'bg-purple-500' },
+            { title: 'Task Extractor', category: 'Productivity', desc: 'Extract action items from recent messages and summaries.', icon: 'check-square', color: 'bg-pink-500' }
+        ];
+
+        let categories = ['All', 'News', 'Productivity', 'Finance', 'Research', 'Lifestyle'];
+        let activeCategory = 'All';
+
+        let currentTrigger = null; // Default unselected
+        let triggerPopover = null; // Popover state (e.g. 'weekly_days', 'yearly_cal')
+        let attachedFiles = [];
+        let recentFilesHistory = [];
+
+        function safeRefreshIcons() {
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function renderAutomations() {
+            const list = document.getElementById('automationsList');
+            if (!list) return;
+            
+            list.innerHTML = automations.map(a => `
+                <div class="grid grid-cols-12 items-center px-5 py-3.5 hover:bg-[#181820] transition-colors text-xs text-gray-300 group">
+                    <div class="col-span-5 flex items-center gap-3">
+                        <div class="w-7 h-7 rounded-lg ${a.color || 'bg-blue-600'} flex items-center justify-center text-white shrink-0 shadow">
+                            <i data-lucide="${a.icon || 'zap'}" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-100">${escapeHtml(a.title)}</div>
+                            ${a.subtitle ? `<div class="text-[10px] text-gray-500">${escapeHtml(a.subtitle)}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="col-span-3 text-gray-400">${escapeHtml(a.schedule)}</div>
+                    <div class="col-span-2 text-gray-500">${escapeHtml(a.nextRun || '—')}</div>
+                    <div class="col-span-2 flex items-center justify-end gap-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#22222c] text-gray-400 flex items-center gap-1 border border-[#2d2d3a]">
+                            <i data-lucide="pause" class="w-2.5 h-2.5"></i> ${escapeHtml(a.status)}
+                        </span>
+                        <button onclick="openModalWithData(${a.id})" class="text-gray-500 hover:text-white p-1 rounded hover:bg-[#252532] transition-colors">
+                            <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            safeRefreshIcons();
+        }
+
+        function renderTemplates() {
+            const categoriesContainer = document.getElementById('templateCategories');
+            const grid = document.getElementById('templatesGrid');
+            if (!categoriesContainer || !grid) return;
+
+            categoriesContainer.innerHTML = categories.map(cat => `
+                <button onclick="filterTemplates('${cat}')" class="px-3 py-1 rounded-full text-xs font-medium transition-all ${activeCategory === cat ? 'bg-white text-black font-semibold' : 'bg-[#18181f] text-gray-400 hover:text-white hover:bg-[#22222c]'}">
+                    ${cat}
+                </button>
+            `).join('');
+
+            const filtered = activeCategory === 'All' ? templates : templates.filter(t => t.category === activeCategory);
+
+            grid.innerHTML = filtered.map(t => `
+                <div class="bg-[#141418] border border-[#22222a] hover:border-[#2f2f3c] p-4 rounded-2xl flex items-start justify-between gap-3 group transition-all">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl ${t.color} flex items-center justify-center text-white shrink-0 shadow-md">
+                            <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-white group-hover:text-blue-400 transition-colors">${escapeHtml(t.title)}</div>
+                            <div class="text-[11px] text-gray-400 leading-relaxed mt-0.5 line-clamp-2">${escapeHtml(t.desc)}</div>
+                        </div>
+                    </div>
+                    <button onclick="openModalWithData(null, '${escapeHtml(t.title)}')" class="px-3 py-1.5 rounded-xl bg-[#20202a] hover:bg-white hover:text-black text-xs font-medium text-gray-300 transition-all shrink-0">
+                        Add
+                    </button>
+                </div>
+            `).join('');
+            safeRefreshIcons();
+        }
+
+        function filterTemplates(cat) {
+            activeCategory = cat;
+            renderTemplates();
+        }
+
+        function renderTriggerControls() {
+            const container = document.getElementById('triggerContainer');
+            if (!container) return;
+
+            // State 1: Unselected / Empty state
+            if (!currentTrigger) {
+                container.innerHTML = `
+                    <div class="space-y-3">
+                        <button type="button" onclick="toggleTriggerOptions()" class="w-full border border-dashed border-[#2f2f3d] hover:border-[#404054] rounded-xl p-3 flex items-center justify-center gap-2 text-xs font-medium text-gray-400 hover:text-white transition-all bg-[#14141a]">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Add Trigger</span>
+                        </button>
+
+                        <div class="bg-[#121217] border border-[#23232f] rounded-xl p-2 space-y-1">
+                            <div class="text-[10px] font-semibold text-gray-500 px-3 py-1 uppercase tracking-wider">General</div>
+                            <button type="button" onclick="selectTrigger('once')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#1f1f2a] flex items-center gap-3 group transition-all">
+                                <div class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white shrink-0"><i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i></div>
+                                <div><div class="text-xs font-medium text-gray-200 group-hover:text-white">Once</div><div class="text-[10px] text-gray-500">On a chosen date and time</div></div>
+                            </button>
+                            <button type="button" onclick="selectTrigger('hourly')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#1f1f2a] flex items-center gap-3 group transition-all">
+                                <div class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white shrink-0"><i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i></div>
+                                <div><div class="text-xs font-medium text-gray-200 group-hover:text-white">Hourly</div><div class="text-[10px] text-gray-500">Every hour within chosen hours</div></div>
+                            </button>
+                            <button type="button" onclick="selectTrigger('daily')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#1f1f2a] flex items-center gap-3 group transition-all">
+                                <div class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white shrink-0"><i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i></div>
+                                <div><div class="text-xs font-medium text-gray-200 group-hover:text-white">Daily</div><div class="text-[10px] text-gray-500">Every day at a chosen time</div></div>
+                            </button>
+                            <button type="button" onclick="selectTrigger('weekly')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#1f1f2a] flex items-center gap-3 group transition-all">
+                                <div class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white shrink-0"><i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i></div>
+                                <div><div class="text-xs font-medium text-gray-200 group-hover:text-white">Weekly</div><div class="text-[10px] text-gray-500">Every week on a chosen day</div></div>
+                            </button>
+                            <button type="button" onclick="selectTrigger('monthly')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#1f1f2a] flex items-center gap-3 group transition-all">
+                                <div class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white shrink-0"><i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i></div>
+                                <div><div class="text-xs font-medium text-gray-200 group-hover:text-white">Monthly</div><div class="text-[10px] text-gray-500">Every month on a chosen day</div></div>
+                            </button>
+                            <button type="button" onclick="selectTrigger('yearly')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#1f1f2a] flex items-center gap-3 group transition-all">
+                                <div class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white shrink-0"><i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i></div>
+                                <div><div class="text-xs font-medium text-gray-200 group-hover:text-white">Yearly</div><div class="text-[10px] text-gray-500">Every year on a chosen date</div></div>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                safeRefreshIcons();
+                return;
+            }
+
+            // State 2: Configured Trigger Options
+            const triggerOptions = [
+                { id: 'once', title: 'Once' },
+                { id: 'hourly', title: 'Hourly' },
+                { id: 'daily', title: 'Daily' },
+                { id: 'weekly', title: 'Weekly' },
+                { id: 'monthly', title: 'Monthly' },
+                { id: 'yearly', title: 'Yearly' }
+            ];
+
+            const opt = triggerOptions.find(t => t.id === currentTrigger) || triggerOptions[2];
+
+            let dynamicInputsHtml = '';
+            let extraRowHtml = '';
+            let popoverHtml = '';
+
+            if (currentTrigger === 'once') {
+                dynamicInputsHtml = `
+                    <span class="text-xs text-gray-400">on</span>
+                    <button type="button" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">Nov 9, 2026</button>
+                    <span class="text-xs text-gray-400">at</span>
+                    <button type="button" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">2:20 AM</button>
+                `;
+            } else if (currentTrigger === 'hourly') {
+                dynamicInputsHtml = `
+                    <span class="text-xs text-gray-400">on</span>
+                    <button type="button" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">Every day</button>
+                `;
+                extraRowHtml = `
+                    <div class="mt-2.5 pl-9">
+                        <button type="button" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-3 py-1 rounded-lg text-white">Between 9:00 AM – 6:00 PM</button>
+                    </div>
+                `;
+            } else if (currentTrigger === 'daily') {
+                dynamicInputsHtml = `
+                    <span class="text-xs text-gray-400">at</span>
+                    <button type="button" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">7:30 AM</button>
+                `;
+            } else if (currentTrigger === 'weekly') {
+                dynamicInputsHtml = `
+                    <span class="text-xs text-gray-400">on</span>
+                    <button type="button" onclick="togglePopover('weekly_days')" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">Mon</button>
+                    <span class="text-xs text-gray-400">at</span>
+                    <button type="button" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">2:20 AM</button>
+                `;
+                if (triggerPopover === 'weekly_days') {
+                    popoverHtml = `
+                        <div class="mt-3 ml-8 bg-[#1f1f29] border border-[#2d2d3c] p-2 rounded-full inline-flex gap-1 shadow-xl">
+                            ${['S','M','T','W','T','F','S'].map((d, i) => `
+                                <button type="button" class="w-7 h-7 rounded-full text-xs font-semibold flex items-center justify-center ${i === 1 ? 'bg-white text-black' : 'text-gray-400 hover:text-white hover:bg-[#292938]'}">${d}</button>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            } else if (currentTrigger === 'monthly') {
+                dynamicInputsHtml = `
+                    <span class="text-xs text-gray-400">on</span>
+                    <button type="button" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">Day 9</button>
+                    <span class="text-xs text-gray-400">at</span>
+                    <button type="button" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">2:20 AM</button>
+                `;
+            } else if (currentTrigger === 'yearly') {
+                dynamicInputsHtml = `
+                    <span class="text-xs text-gray-400">on</span>
+                    <button type="button" onclick="togglePopover('yearly_cal')" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">Nov 9</button>
+                    <span class="text-xs text-gray-400">at</span>
+                    <button type="button" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white">2:20 AM</button>
+                `;
+                if (triggerPopover === 'yearly_cal') {
+                    popoverHtml = `
+                        <div class="mt-3 ml-8 bg-[#1f1f28] border border-[#2e2e3d] p-4 rounded-2xl w-64 shadow-2xl text-xs">
+                            <div class="flex items-center justify-between mb-3 text-gray-300 font-semibold">
+                                <button type="button" class="hover:text-white">&lt;</button>
+                                <span>November 2026</span>
+                                <button type="button" class="hover:text-white">&gt;</button>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-gray-500 font-medium mb-1">
+                                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1 text-center font-medium">
+                                <span class="p-1 text-gray-400">1</span><span class="p-1 text-gray-400">2</span><span class="p-1 text-gray-400">3</span><span class="p-1 text-gray-400">4</span><span class="p-1 text-gray-400">5</span><span class="p-1 text-gray-400">6</span><span class="p-1 text-gray-400">7</span>
+                                <span class="p-1 text-gray-400">8</span><span class="p-1 bg-blue-600 text-white rounded-lg">9</span><span class="p-1 text-gray-400">10</span><span class="p-1 text-gray-400">11</span><span class="p-1 text-gray-400">12</span><span class="p-1 text-gray-400">13</span><span class="p-1 text-gray-400">14</span>
+                                <span class="p-1 text-gray-400">15</span><span class="p-1 text-gray-400">16</span><span class="p-1 text-gray-400">17</span><span class="p-1 text-gray-400">18</span><span class="p-1 text-gray-400">19</span><span class="p-1 text-gray-400">20</span><span class="p-1 text-gray-400">21</span>
+                                <span class="p-1 text-gray-400">22</span><span class="p-1 text-gray-400">23</span><span class="p-1 text-gray-400">24</span><span class="p-1 text-gray-400">25</span><span class="p-1 text-gray-400">26</span><span class="p-1 text-gray-400">27</span><span class="p-1 text-gray-400">28</span>
+                                <span class="p-1 text-gray-400">29</span><span class="p-1 text-gray-400">30</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            container.innerHTML = `
+                <div class="relative">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <div class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white shrink-0">
+                                <i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <div class="relative">
+                                <button type="button" onclick="togglePopover('trigger_select')" class="bg-[#242430] hover:bg-[#2c2c3c] text-xs font-medium px-2.5 py-1 rounded-lg text-white flex items-center gap-1">
+                                    <span>${opt.title}</span>
+                                    <i data-lucide="chevron-down" class="w-3 h-3 text-gray-400"></i>
+                                </button>
+                                ${triggerPopover === 'trigger_select' ? `
+                                    <div class="absolute left-0 top-8 w-36 bg-[#1f1f28] border border-[#2c2c3a] rounded-xl shadow-2xl p-1 z-30 space-y-0.5">
+                                        ${triggerOptions.map(t => `
+                                            <button type="button" onclick="selectTrigger('${t.id}')" class="w-full text-left px-2.5 py-1 rounded-lg hover:bg-[#2b2b38] text-xs text-gray-200">${t.title}</button>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            ${dynamicInputsHtml}
+                        </div>
+                        <button type="button" onclick="clearTrigger()" class="text-gray-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-[#22222d] transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    ${extraRowHtml}
+                    ${popoverHtml}
+                </div>
+            `;
+            safeRefreshIcons();
+        }
+
+        function selectTrigger(id) {
+            currentTrigger = id;
+            triggerPopover = null;
+            renderTriggerControls();
+        }
+
+        function clearTrigger() {
+            currentTrigger = null;
+            triggerPopover = null;
+            renderTriggerControls();
+        }
+
+        function togglePopover(type) {
+            triggerPopover = triggerPopover === type ? null : type;
+            renderTriggerControls();
+        }
+
+        function openModal() {
+            openModalWithData();
+        }
+
+        function openModalWithData(id = null, defaultTitle = '') {
+            document.getElementById('automationId').value = id || '';
+            document.getElementById('inputTitle').value = defaultTitle || 'Morning Brief';
+            document.getElementById('inputInstructions').value = defaultTitle ? `Setup automated workflows for ${defaultTitle}.` : 'Put together my morning brief: the top world, business, and tech headlines from the last 24 hours with one-line summaries, any major overnight market moves, and today\'s weather for my location.';
+            
+            if (id) {
+                const item = automations.find(a => a.id === id);
+                if (item) {
+                    document.getElementById('inputTitle').value = item.title;
+                    currentTrigger = item.trigger || 'daily';
+                }
+            } else {
+                currentTrigger = null; // Unselected start state for new automations
+            }
+
+            renderTriggerControls();
+            document.getElementById('modal').classList.remove('hidden');
+            safeRefreshIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            document.getElementById('plusDropdown').classList.add('hidden');
+            document.getElementById('modelDropdown').classList.add('hidden');
+        }
+
+        function togglePlusDropdown(e) {
+            e.stopPropagation();
+            document.getElementById('modelDropdown').classList.add('hidden');
+            document.getElementById('plusDropdown').classList.toggle('hidden');
+        }
+
+        function toggleModelDropdown(e) {
+            e.stopPropagation();
+            document.getElementById('plusDropdown').classList.add('hidden');
+            document.getElementById('modelDropdown').classList.toggle('hidden');
+        }
+
+        function selectModel(name) {
+            document.getElementById('selectedModelName').innerText = name;
+            document.getElementById('modelDropdown').classList.add('hidden');
+        }
+
+        function triggerFileUpload() {
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                attachedFiles.push(file.name);
+                recentFilesHistory.unshift(file.name);
+                renderAttachedFiles();
+                renderRecentFiles();
+            }
+            document.getElementById('plusDropdown').classList.add('hidden');
+        }
+
+        function renderAttachedFiles() {
+            const container = document.getElementById('attachedFilesContainer');
+            if (!container) return;
+            container.innerHTML = attachedFiles.map((f, i) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#252532] border border-[#323244] text-xs text-gray-200">
+                    <i data-lucide="file" class="w-3 h-3 text-blue-400"></i>
+                    <span>${escapeHtml(f)}</span>
+                    <button type="button" onclick="removeAttachedFile(${i})" class="hover:text-red-400 ml-0.5"><i data-lucide="x" class="w-3 h-3"></i></button>
+                </span>
+            `).join('');
+            safeRefreshIcons();
+        }
+
+        function removeAttachedFile(index) {
+            attachedFiles.splice(index, 1);
+            renderAttachedFiles();
+        }
+
+        function renderRecentFiles() {
+            const container = document.getElementById('recentFilesContainer');
+            if (!container) return;
+            if (recentFilesHistory.length === 0) {
+                container.innerHTML = `<span class="text-xs text-gray-500 italic px-3 py-1 block">No recent files yet</span>`;
+                return;
+            }
+            container.innerHTML = recentFilesHistory.slice(0, 4).map(f => `
+                <button type="button" onclick="addRecentToAttached('${escapeHtml(f)}')" class="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#2b2b38] flex items-center gap-2 text-xs text-gray-300">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-gray-400"></i>
+                    <span class="truncate">${escapeHtml(f)}</span>
+                </button>
+            `).join('');
+            safeRefreshIcons();
+        }
+
+        function addRecentToAttached(fileName) {
+            if (!attachedFiles.includes(fileName)) {
+                attachedFiles.push(fileName);
+                renderAttachedFiles();
+            }
+            document.getElementById('plusDropdown').classList.add('hidden');
+        }
+
+        function handleFormSubmit() {
+            const id = document.getElementById('automationId').value;
+            const title = document.getElementById('inputTitle').value || 'Untitled Automation';
+            
+            if (id) {
+                const item = automations.find(a => a.id == id);
+                if (item) {
+                    item.title = title;
+                    item.trigger = currentTrigger || 'daily';
+                }
+            } else {
+                automations.unshift({
+                    id: Date.now(),
+                    title: title,
+                    subtitle: 'Custom',
+                    schedule: currentTrigger ? `Configured (${currentTrigger})` : 'Not scheduled',
+                    nextRun: '—',
+                    status: 'Paused',
+                    trigger: currentTrigger || 'daily',
+                    icon: 'zap',
+                    color: 'bg-blue-600'
+                });
+            }
+
+            renderAutomations();
+            closeModal();
+        }
+
+        // Close dropdowns on outside click
+        window.addEventListener('click', (e) => {
+            const plusDropdown = document.getElementById('plusDropdown');
+            const modelDropdown = document.getElementById('modelDropdown');
+            if (plusDropdown && !plusDropdown.contains(e.target)) plusDropdown.classList.add('hidden');
+            if (modelDropdown && !modelDropdown.contains(e.target)) modelDropdown.classList.add('hidden');
+        });
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAutomations();
+            renderTemplates();
+            renderTriggerControls();
+        });
+    </script>
+</body>
+</html>
